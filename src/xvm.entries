@@ -1,0 +1,80 @@
+# Puntos de entrada que el trazado NO puede deducir solo.
+
+0x400C   # INIT
+
+# Rutinas que leen sus datos detras del propio call (`ex (sp),hl`) y vuelven a lo que sigue.
+# N = N bytes; Nz = N bytes y un texto acabado en 0; Nf = N bytes y una lista acabada en 0xFF.
+!skip 0x408E 2     # fila y columna
+!skip 0x4164 0z    # texto en letra grande
+!skip 0x4177 4z    # posicion, color, primer caracter y texto en letra grande
+!skip 0x41E5 0z    # caracteres tal cual
+!skip 0x41F4 0z    # texto con el juego de letras del cartucho
+!skip 0x4203 0z    # texto que se escribe letra a letra
+!skip 0x4297 2z    # posicion y caracteres tal cual
+!skip 0x43A9 0f    # las opciones de un menu
+
+# Los ganchos: 0x7053 escribe 0x7087 en H.KEYI (0xFD9A) y 0x70BB en H.TIMI (0xFD9F)
+0x7087   # H.KEYI
+0x70BB   # H.TIMI
+
+# tabla 0x58FC (0x5809, `call 5af1`): los cuatro objetivos de tierra
+0x5904   # tierra 0
+0x5915   # tierra 1
+0x59A2   # tierra 2
+0x59AF   # tierra 3
+
+# tabla 0x5CBB (0x5A50, `call 5af1`): los enemigos del aire, rutina y animacion
+0x63D8   # aire 1
+0x6386   # aire 2
+0x6330   # aire 3
+0x5DEA   # aire 4
+0x5E2E   # aire 5
+0x5E56   # aire 6
+0x5E5B   # aire 7
+0x5EAA   # aire 8
+0x5EEA   # aire 9
+0x5F0E   # aire 10
+0x5F4A   # aire 11
+0x5F8E   # aire 12
+0x5FB5   # aire 13
+0x5FE4   # aire 14
+0x6058   # aire 15
+0x609A   # aire 16
+0x60C6   # aire 17
+0x60E3   # aire 18
+0x6260   # aire 19
+0x6279   # aire 20
+0x5E56   # aire 21
+0x6279   # aire 22
+0x6279   # aire 23
+0x6279   # aire 24
+0x6291   # aire 25
+0x6100   # aire 26
+0x6131   # aire 27
+0x614B   # aire 28
+0x614E   # aire 29
+0x618F   # aire 30
+0x61BF   # aire 31
+0x6210   # aire 32
+0x627F   # aire 33
+
+# tabla 0x73F2 (0x73F1): las ordenes de la musica 0xF1-0xFD
+0x7410   # orden F1
+0x7445   # orden F2
+0x7570   # orden F3
+0x7575   # orden F4
+0x757A   # orden F5
+0x75B5   # orden F6
+0x75D1   # orden F7
+0x757F   # orden F8
+0x7584   # orden F9
+0x7589   # orden FA
+0x740F   # orden FB
+0x758E   # orden FC
+0x75D3   # orden FD
+
+# Codigo que nada llama: ni un call, ni un jp, ni una tabla. Se desensambla para que se lea.
+0x4E83   # sin llamar: la ronda del jugador que juega
+0x70A6   # sin llamar: quita el gancho H.TIMI
+0x7545   # sin llamar: leer un byte por voz
+0x75DA   # sin llamar: la orden de tono suelto

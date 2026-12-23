@@ -1,0 +1,3110 @@
+D 0x4000 0x400C cabecera  Cabecera del cartucho: AB, INIT 0x400C
+B 0x400C ===== ARRANQUE Y ESCRITURA EN PANTALLA =====
+L 0x400C arranque  INIT: el cartucho en 0x8000-0xBFFF, la pantalla y al juego. En el disco no esta: alli el modulo ya carga en RAM
+C 0x400C la pila, debajo de las variables del sistema
+C 0x400F RSLREG: las ranuras de ahora
+C 0x4012 la de la pagina 1, que es esta
+C 0x4014 los dos bits de la ranura
+C 0x4016 en BC
+C 0x4019 EXPTBL: si esta expandida
+C 0x401E el bit 7
+C 0x4020 con la ranura
+C 0x4022 SLTTBL, cuatro bytes despues
+C 0x4026 el registro de subranuras
+C 0x4027 la subranura de la pagina 1
+C 0x4029 el identificador entero
+C 0x402A la pagina 2
+C 0x402C ENASLT: 32 KB seguidos
+C 0x402F los registros y las letras
+C 0x4032 y no vuelve
+L 0x4035 prepara_vdp  Los ocho registros del VDP (0x4086), las letras grandes en los tres tercios y la pantalla vacia
+C 0x4035 los ocho valores
+C 0x4038 B = 8 registros, C = el primero
+L 0x403B prepara_vdp_registro
+C 0x403C el valor
+C 0x403D WRTVDP
+C 0x4041 el siguiente valor
+C 0x4042 el siguiente registro
+C 0x4045 ENASCR
+C 0x4048 todo el mando, solo al pulsar
+C 0x404D las 48 letras de 8x8
+C 0x4050 48 caracteres
+C 0x4053 desde el caracter 0x50, primer tercio
+C 0x4058 LDIRVM
+C 0x405D segundo tercio
+C 0x4067 tercer tercio
+C 0x406D la tabla de colores
+C 0x4070 blanco sobre transparente
+C 0x4072 los tres tercios
+C 0x4075 FILVRM
+L 0x4078 limpia_pantalla  Los sprites fuera y la pantalla llena del caracter 0x7B, que es el espacio
+C 0x407B la tabla de nombres
+C 0x407E el caracter en blanco
+C 0x4080 las 24 filas
+C 0x4083 FILVRM y vuelve
+D 0x4086 0x408E registros_vdp  Los registros 0-7: SCREEN 2 (02), pantalla con interrupcion y sprites de 16x16 (22: apagada), nombres en 0x1800, colores en 0x2000, patrones en 0, atributos en 0x1C00, sprites en 0x3800 y borde transparente
+L 0x408E situa  Pone la fila y la columna con los dos bytes que van detras del `call`
+C 0x408E HL = lo que sigue al call
+C 0x4090 la fila
+C 0x4092 la columna
+C 0x4099 vuelve detras de los dos bytes
+L 0x409B letra  Escribe la letra A con el juego de letras del cartucho: ASCII + 0x20, y el espacio es 0x7B
+C 0x409E las letras estan 0x20 mas arriba
+C 0x40A0 era un espacio?
+C 0x40A4 el blanco
+L 0x40A8 caracter  Escribe el caracter A donde toca y avanza una columna
+L 0x40AB caracter_escribe
+C 0x40AE la fila
+C 0x40B0 por 32
+C 0x40B3 la tabla de nombres
+C 0x40BB la columna
+C 0x40BE WRTVRM
+C 0x40C4 una columna mas
+L 0x40C9 cifra_hex  Escribe la cifra baja de A, 0-9 o A-F
+C 0x40CB pasa de nueve?
+C 0x40CF de la A a la F
+C 0x40D1 en ASCII
+L 0x40D7 enciende  Enciende la pantalla: registro 1 = 0x62
+C 0x40DA el puerto del VDP, de la BIOS
+C 0x40DE el de las ordenes
+C 0x40DF pantalla, interrupcion y sprites de 16x16
+C 0x40E3 registro 1
+L 0x40EB apaga  Apaga la pantalla: registro 1 = 0x22
+C 0x40EE el puerto del VDP
+C 0x40F3 lo mismo sin el bit de pantalla
+C 0x40F7 registro 1
+L 0x40FF escribe_crudo  Escribe B caracteres desde HL sin traducir; los ceros de la izquierda, en blanco
+C 0x4103 todavia no ha salido ninguna cifra
+C 0x4107 un cero?
+C 0x410B ya hay una cifra
+C 0x4111 C es cero?
+C 0x4115 cero a la izquierda: en blanco
+C 0x4117 tal cual, sin sumar 0x20
+C 0x411C recupera los registros y vuelve
+L 0x411F escribe_numero  Como 0x40FF, con las letras del cartucho: los numeros de la partida
+C 0x4123 todavia no ha salido ninguna cifra
+C 0x4127 un cero?
+C 0x412B ya hay una cifra
+C 0x4131 C es cero?
+C 0x4135 cero a la izquierda: en blanco
+C 0x413C recupera los registros y vuelve
+L 0x413F escribe_grande  B letras desde HL en letra grande, desde el caracter A
+C 0x4143 todavia no ha salido ninguna cifra
+C 0x4145 E = el caracter libre
+C 0x4149 un cero?
+C 0x414D ya hay una cifra
+C 0x4153 D es cero?
+C 0x4157 cero a la izquierda: en blanco
+C 0x4159 el caracter que se estrena
+C 0x415D el siguiente
+C 0x4161 recupera los registros y vuelve
+L 0x4164 texto_grande  El texto que va detras del `call`, en letra grande, desde el caracter A
+L 0x4167 texto_grande_desde
+C 0x4167 B = el caracter libre
+C 0x416A el 0 acaba
+C 0x416F vuelve detras del texto
+L 0x4171 texto_grande_letra
+C 0x4174 el siguiente caracter
+L 0x4177 rotulo_grande  Fila, columna, color, primer caracter y texto, todo detras del `call`
+C 0x4177 HL = lo que sigue al call
+C 0x417A la fila
+C 0x417C la columna
+C 0x4182 el color
+C 0x4187 el primer caracter
+L 0x418B letra_grande  La letra A copiada en el caracter B con su color, y escrita: asi cada rotulo tiene el suyo
+C 0x418F un espacio?
+C 0x4193 el hueco del juego de letras
+C 0x4195 la primera es el "0"
+C 0x419A por 8
+C 0x419D el juego de letras
+C 0x41A1 en el caracter B
+C 0x41A5 y se escribe
+C 0x41A8 recupera los registros y vuelve
+L 0x41AB copia_letra  El dibujo HL en el caracter A de los tres tercios, con el color de 0xC084
+C 0x41B3 por 8
+C 0x41B6 la tabla de patrones
+C 0x41BC tres tercios
+L 0x41BE copia_letra_tercio
+C 0x41C1 8 bytes
+C 0x41C5 LDIRVM
+C 0x41CA la tabla de colores
+C 0x41D1 8 bytes
+C 0x41D4 FILVRM
+C 0x41DA el siguiente tercio
+C 0x41E2 recupera los registros y vuelve
+L 0x41E5 texto_crudo  Los caracteres que van detras del `call`, hasta el 0, sin traducir
+C 0x41E9 el 0 acaba
+C 0x41ED vuelve detras del texto
+L 0x41F4 texto  El texto que va detras del `call`, hasta el 0, con las letras del cartucho
+C 0x41F8 el 0 acaba
+C 0x41FC vuelve detras del texto
+L 0x4203 texto_a_maquina  El texto que va detras del `call`, letra a letra y con ruido; 0x0D baja de linea
+C 0x4207 el 0 acaba
+C 0x420B vuelve detras del texto
+L 0x420D texto_a_maquina_letra
+C 0x420D fin de linea?
+L 0x421B teclea  Una letra del mensaje: la escribe, suena y espera; al llegar a la columna 19 baja de linea
+C 0x421F las letras del cartucho
+C 0x4221 el espacio no suena
+C 0x4228 la fila
+C 0x422A por 32
+C 0x422D la tabla de nombres
+C 0x4238 WRTVRM
+C 0x423B el ruido de tecla
+C 0x4240 la espera entre letras
+L 0x4243 teclea_avanza
+C 0x4247 la ultima columna de la ventana
+L 0x4255 linea_nueva  Baja una linea; en la ultima, sube el texto de la ventana
+C 0x4259 la ultima fila de la ventana
+C 0x4266 la primera columna
+L 0x426D sube_ventana  Copia cinco lineas de la ventana una mas arriba y borra la ultima
+C 0x4271 fila 10, columna 3
+C 0x4274 fila 9, columna 3
+C 0x4277 cinco lineas
+C 0x427A 16 caracteres
+C 0x4280 32 por fila
+C 0x4284 la otra fila, igual
+C 0x428A la fila 14
+C 0x428D en blanco
+C 0x4292 FILVRM
+L 0x4297 texto_crudo_en  Fila, columna y caracteres sin traducir, detras del `call`
+C 0x42A3 sigue como 0x41E5
+L 0x42A6 copia_vram  Copia BC bytes de HL a DE dentro de la VRAM, de uno en uno
+C 0x42AA RDVRM
+C 0x42AE WRTVRM
+C 0x42B4 uno menos
+L 0x42B9 recupera  El final comun: HL, DE, BC y AF, y vuelve
+L 0x42BE a_vram  Saca A por el puerto de datos del VDP; la direccion ya va puesta con SETWRT
+C 0x42BF el puerto de datos, de la BIOS
+L 0x42C7 a_vram_ei  Como 0x42BE y vuelve a abrir las interrupciones
+L 0x42CC de_vram  Lee un byte de la VRAM; la direccion ya va puesta con SETRD
+C 0x42CD el puerto de datos, de la BIOS
+B 0x42D5 ===== LA VENTANA DE TEXTO Y EL MENU =====
+L 0x42D5 abre_ventana  Guarda lo que hay debajo (18 x 8 caracteres y las Y de los sprites) y dibuja el marco
+C 0x42D8 fila 8, columna 2
+C 0x42DB SETRD
+C 0x42E2 ocho filas
+C 0x42E5 18 columnas
+C 0x42EE las 14 que quedan hasta la fila siguiente
+C 0x42F9 la tabla de sprites
+C 0x42FC SETRD
+C 0x4303 los 32 sprites
+C 0x4305 su fila
+C 0x430A lo demas se salta
+C 0x4316 y los sprites, fuera
+C 0x4320 16 de ancho
+C 0x4322 el borde de arriba
+C 0x432E fila 9, columna 2
+C 0x4331 seis lineas
+C 0x433C 16 de ancho
+C 0x433E el hueco
+C 0x434A la linea siguiente
+C 0x4355 16 de ancho
+C 0x4357 el borde de abajo
+L 0x4367 cierra_ventana  Devuelve lo que habia debajo y las filas de los sprites
+C 0x4376 ocho filas
+C 0x4379 18 columnas
+C 0x437E la fila siguiente de la copia
+C 0x438A la tabla de sprites
+C 0x4390 los 32
+C 0x4393 SETWRT
+C 0x4399 su fila, como estaba
+C 0x439D el sprite siguiente
+L 0x43A9 menu  Un menu con las opciones detras del `call`: D la elegida y acarreo si nadie toca nada en 16.384 vueltas
+C 0x43AC cuantas opciones hay, menos una
+C 0x43B5 0xFE: la opcion siguiente
+C 0x43B9 dos filas mas abajo
+C 0x43C2 0xFF: no hay mas
+C 0x43C6 el texto, sin traducir
+C 0x43CB la primera
+C 0x43CD la espera
+C 0x43D5 dos columnas a la izquierda del texto
+C 0x43DB la flecha
+L 0x43E0 menu_espera
+C 0x43E4 una vuelta menos
+C 0x43EC se acabo la espera
+C 0x43F0 acarreo: nadie toco nada
+L 0x43F2 menu_mira
+C 0x43F3 el mando y el teclado
+C 0x43F9 arriba?
+C 0x43FD abajo?
+C 0x4401 disparo?
+C 0x4405 la elegida
+C 0x4409 sin acarreo
+L 0x440D menu_sube
+C 0x440E ya es la primera?
+C 0x4416 borra la flecha
+C 0x441B dos filas arriba
+C 0x4421 y la pinta
+L 0x4428 menu_baja
+C 0x4428 ya es la ultima?
+C 0x4430 borra la flecha
+C 0x4435 dos filas abajo
+C 0x443B y la pinta
+B 0x4442 ===== EL MANDO =====
+L 0x4442 empieza_mando  Que bits del mando solo valen al pulsar (A), el clic de las teclas quitado y lo leido a cero
+C 0x444A CLIKSW: sin clic
+C 0x4450 los tres mandos y sus copias
+L 0x4459 mando_1  El mando 1: bits 0-3 izquierda, arriba, derecha y abajo; 4 el boton A y 5 el B
+C 0x445C el mando 1
+C 0x445E GTSTCK
+C 0x4461 de rumbo a bits
+C 0x4465 el boton A del mando 1
+C 0x4467 GTTRIG
+C 0x446D dispara
+C 0x446F el boton B del mando 1
+C 0x4471 GTTRIG
+C 0x4477 bomba
+L 0x4484 mando_2  Lo mismo con el mando 2
+C 0x4487 el mando 2
+C 0x4489 GTSTCK
+C 0x448C de rumbo a bits
+C 0x4490 el boton A del mando 2
+C 0x4492 GTTRIG
+C 0x4498 dispara
+C 0x449A el boton B del mando 2
+C 0x449C GTTRIG
+C 0x44A2 bomba
+L 0x44AF teclado  Los cursores; espacio o X disparan, Z suelta la bomba y ESC es la pausa
+C 0x44B2 los cursores
+C 0x44B4 GTSTCK
+C 0x44B7 de rumbo a bits
+C 0x44BB la fila 8
+C 0x44BD SNSMAT
+C 0x44C0 el espacio
+C 0x44C4 dispara
+C 0x44C6 la fila 5
+C 0x44C8 SNSMAT
+C 0x44CB la X
+C 0x44CF dispara
+C 0x44D1 la Z
+C 0x44D5 bomba
+C 0x44D7 la fila 7
+C 0x44D9 SNSMAT
+C 0x44DC ESC
+C 0x44E0 pausa
+L 0x44ED rumbo_a_bits  El rumbo de GTSTCK (0-8) en bits: 0 izquierda, 1 arriba, 2 derecha, 3 abajo
+C 0x44F0 la tabla
+D 0x44F6 0x44FF rumbos  Los nueve rumbos: quieto, arriba, arriba derecha, derecha, abajo derecha, abajo, abajo izquierda, izquierda, arriba izquierda
+L 0x44FF solo_al_pulsar  De los bits de 0xC0C5 deja solo los que acaban de pulsarse; los demas pasan tal cual. HL, lo leido antes
+C 0x44FF B = lo de ahora
+C 0x4500 lo que ha cambiado
+C 0x4501 y ahora esta pulsado
+C 0x4502 se guarda para la proxima
+C 0x4506 los que solo valen al pulsar
+C 0x4508 y los otros
+C 0x450A tal cual
+C 0x450B juntos
+B 0x450D ===== EL MAPA DE LA FASE =====
+L 0x450D lee_fila  Una fila del mapa: 22 casillas con ordenes en medio (0-7, 0x10-0x1F y 0x30-0x3F); lo que no se escribe se queda como en la fila anterior
+C 0x4514 la columna 0
+L 0x4518 lee_fila_orden
+C 0x451B 0: el final del mapa
+C 0x451E 1: repetir
+C 0x4523 2: se acabo la fila
+C 0x4527 3: punto de control
+C 0x452C 4: un enemigo del aire
+C 0x4530 por arriba, sin ocupar casilla
+C 0x4535 5: un premio
+C 0x453A 6: saltar a una columna
+C 0x453E cual
+C 0x4547 el principio de la fila
+C 0x454A esa columna
+C 0x454D 7: se acabo la fila
+C 0x4551 0x10-0x1F: la mitad de abajo de un objetivo de tierra
+C 0x455A lo crea y define sus dos caracteres
+L 0x455E lee_fila_pareja
+C 0x455E el primero de los dos caracteres
+C 0x4561 y el segundo
+C 0x4564 el segundo byte del mapa sobra
+C 0x456A dos columnas mas
+C 0x4571 0x30-0x3F: la mitad de arriba
+C 0x457A define los otros dos caracteres
+L 0x4580 lee_fila_casilla  Un caracter del fondo, tal cual
+C 0x4585 una columna mas
+L 0x4589 lee_fila_sigue
+C 0x458C 22 columnas?
+L 0x4590 lee_fila_fin
+C 0x4593 lo siguiente
+C 0x4594 es el 0 del final?
+C 0x4597 se acabo el mapa
+C 0x459C la musica del final de la fase
+C 0x45A1 la fila recien hecha
+C 0x45A7 22 casillas
+C 0x45AA pasa a ser la anterior
+L 0x45AF borra_tierra  Los 19 objetivos de tierra vacios, cada uno con sus cuatro caracteres: del 4 al 79
+C 0x45B5 19 fichas de 8 bytes
+C 0x45BA a cero
+C 0x45C3 el primer caracter: 4
+C 0x45C5 19 objetivos
+L 0x45C7 borra_tierra_ficha
+C 0x45C7 su primer caracter
+C 0x45C8 cuatro cada uno
+C 0x45CA la ficha siguiente
+L 0x45D1 define_caracter  El dibujo HL en el caracter A de los tres tercios, con el color de 0xC1F5
+C 0x45DA por 8
+C 0x45DD la tabla de patrones
+C 0x45E3 tres tercios
+L 0x45E5 define_caracter_tercio
+C 0x45E8 8 bytes
+C 0x45EB LDIRVM
+C 0x45F0 el siguiente tercio
+C 0x45FD por 8
+C 0x4600 la tabla de colores
+C 0x4607 8 bytes
+C 0x460B FILVRM, primer tercio
+C 0x460F el segundo
+C 0x461A FILVRM
+C 0x461E el tercero
+C 0x4628 FILVRM
+L 0x462E crea_tierra  Un objetivo de tierra nuevo en la primera ficha libre de las 19: tipo, fila, columna y su primera cuenta
+C 0x462E el tipo, 0-3
+C 0x4631 en la ficha va mas uno
+C 0x4635 su color
+C 0x4640 19 fichas
+L 0x4642 crea_tierra_busca
+C 0x4644 libre?
+C 0x4647 el tipo
+C 0x4649 el primer dibujo
+C 0x464C entra por encima de la pantalla
+C 0x4652 la columna por 8
+C 0x4657 su primer caracter
+C 0x465A sin nada que redibujar
+C 0x4660 de 0 a 15, segun la vuelta
+C 0x4666 mas la columna
+C 0x4667 mas 37: cada uno dispara a su ritmo
+C 0x466B el paso 0
+C 0x4672 dos bytes por tipo
+C 0x4673 los dibujos de cada tipo
+C 0x467C la esquina inferior izquierda
+C 0x467F el dibujo siguiente
+C 0x4683 el caracter siguiente
+C 0x4684 la inferior derecha
+L 0x4689 crea_tierra_otra
+C 0x4689 la ficha siguiente
+L 0x4691 tierra_arriba  Los dos caracteres de arriba de un objetivo: siguen a los que puso la fila anterior
+C 0x4691 el tipo, 0-3
+C 0x4697 su color
+C 0x46A0 dos bytes por tipo
+C 0x46A1 los dibujos de cada tipo
+C 0x46A9 la mitad de arriba
+C 0x46B1 la columna
+C 0x46B3 lo que hay justo debajo
+C 0x46B8 dos caracteres mas alla
+C 0x46BB la esquina superior izquierda
+C 0x46BE el dibujo siguiente
+C 0x46C3 la superior derecha
+L 0x46C6 orden_control  Orden 3 del mapa: un punto de control. Se reanuda en el PENULTIMO por el que se paso
+C 0x46CA con la nave estallando no cuenta
+C 0x46D2 el jugador
+C 0x46D4 dos bytes por jugador
+C 0x46DB el que habia
+C 0x46E0 pasa a ser donde se reanuda
+C 0x46F0 y este queda pendiente
+L 0x46F9 orden_repite  Orden 1 del mapa: un caracter C veces
+C 0x46F9 el caracter
+C 0x46FD cuantas
+L 0x4701 orden_repite_una
+C 0x4706 una columna mas
+L 0x4710 orden_enemigo  Orden 4 del mapa: tipo y columna de un enemigo que entra por arriba
+C 0x4710 el tipo
+C 0x4714 la fila 0xF0: fuera, por arriba
+C 0x4716 la columna
+C 0x471E mientras se monta la pantalla no salen
+L 0x471F crea_aire  Un enemigo del tipo C en la fila E y la columna D, en la primera ficha libre de las 16; si no hay, no sale
+C 0x4723 16 fichas
+L 0x4725 crea_aire_busca
+C 0x4727 libre?
+C 0x472A el tipo
+C 0x472C el estado 0
+C 0x4735 la cuenta, 1
+C 0x473D ya esta
+L 0x473F crea_aire_otra
+C 0x473F la ficha siguiente
+L 0x4748 orden_premio  Orden 5 del mapa: un premio puesto a mano (tipo, fila y columna). Ninguna de las tres fases la usa
+C 0x4748 el tipo
+C 0x474C la fila
+C 0x4750 la columna
+C 0x4758 mientras se monta la pantalla no sale
+C 0x4766 64 vueltas hacia cada lado
+L 0x476E byte_del_mapa  El byte siguiente del mapa
+C 0x4773 el siguiente
+B 0x4779 ===== EL DESPLAZAMIENTO =====
+L 0x4779 baja_mapa  Cada 36 vueltas baja la pantalla una fila (8 puntos) y pone arriba la siguiente del mapa. No baja con el tiempo parado
+C 0x4780 el tiempo esta parado?
+C 0x478B una vuelta menos
+C 0x478E todavia no
+C 0x4790 36 vueltas mas
+C 0x4792 los objetivos de tierra bajan con ella
+C 0x4795 la fila 22
+C 0x4798 la fila 23
+C 0x479B 23 filas
+L 0x479D baja_mapa_fila
+C 0x47A3 22 casillas
+C 0x47A7 LDIRMV: la fila de arriba
+C 0x47B2 LDIRVM: una mas abajo
+C 0x47B7 la fila anterior
+C 0x47C5 la fila nueva
+C 0x47CB la primera de la pantalla
+C 0x47D1 LDIRVM
+L 0x47D7 baja_tierra  Los objetivos de tierra, y la bomba que ya estalla, 8 puntos mas abajo; el que sale por abajo se borra
+C 0x47DA 19 fichas
+L 0x47DC baja_tierra_ficha
+C 0x47DF vacia
+C 0x47E2 la fila
+C 0x47E5 por debajo de la pantalla?
+C 0x47E9 no: esta entrando por arriba
+C 0x47EF se borra
+C 0x47F3 ocho puntos
+C 0x47F7 la ficha siguiente
+C 0x4801 la bomba todavia vuela
+C 0x4808 no hay bomba
+C 0x480C la explosion tambien baja
+L 0x4812 por_64  HL por 64
+L 0x4813 por_32  HL por 32
+L 0x4814 por_16
+L 0x4815 por_8  HL por 8
+L 0x4819 espera  4.096 vueltas de espera
+C 0x481B 4.096
+B 0x4828 ===== NUMEROS =====
+L 0x4828 a_cinco_cifras  Los 16 bits de (HL) en cinco cifras ASCII desde 0xC1CA
+C 0x482C cinco cifras
+C 0x4831 32 bits: los altos a cero
+L 0x483D a_dos_cifras  El byte de (HL) en dos cifras
+C 0x4841 dos cifras
+C 0x4843 el byte alto a cero
+D 0x4848 0x4870 potencias  Las diez potencias de 10, 32 bits cada una: 1, 10, 100... 1.000.000.000
+L 0x4870 a_cifras  BC:DE en A cifras desde HL: resta cada potencia de 10 las veces que quepa
+C 0x487E diez potencias, de la mayor a la menor
+L 0x4880 a_cifras_potencia
+C 0x4881 cuatro bytes antes de la tabla
+C 0x4884 cuatro bytes por potencia
+C 0x488A ninguna resta todavia
+L 0x488B a_cifras_resta
+C 0x488B cabe otra vez?
+C 0x4890 una mas
+C 0x4892 lo que queda
+C 0x489C la cifra
+C 0x48A2 se piden tantas cifras?
+C 0x48A5 su sitio
+C 0x48AD en ASCII
+C 0x48B2 la potencia siguiente
+L 0x48B6 resta_32  0xC08A-0xC08D menos la potencia de HL; acarreo si no cabe
+C 0x48C2 los 16 bits bajos
+C 0x48C8 y los altos, con el acarreo
+B 0x48CE ===== EL SONIDO, DESDE EL JUEGO =====
+L 0x48CE calla  Silencio
+L 0x48D0 suena  Pide el sonido A (1-8 efectos, 0x80-0x86 musicas, 0xFF silencio); en la demo no suena nada
+C 0x48D4 es cero si no es la demo
+C 0x48D6 al motor
+L 0x48DB espera_musica  Espera a que acabe la musica
+L 0x481E espera_vuelta
+C 0x481E dos `ex (sp),hl` que solo gastan tiempo
+C 0x4820 una menos
+C 0x4821 ha llegado a cero?
+B 0x48E1 ===== EL TITULO =====
+L 0x48E1 juego  La entrada del juego: los cinco mejores, el record y el titulo
+C 0x48E4 en RAM, para poder cambiarlos
+C 0x48E7 cinco de 10 bytes
+C 0x48EC espacio, X y Z solo valen al pulsar
+C 0x48F1 5.000 centenas: 500.000 puntos
+C 0x48F7 el motor de sonido, en silencio
+C 0x48FA los ganchos de la interrupcion
+C 0x48FD en el disco, lo mismo
+C 0x490A las rondas empiezan en 1
+L 0x4911 titulo  Monta el titulo: dibujos, colores, sprites, el mapa de XVM y los creditos
+C 0x4914 los sprites fuera
+C 0x4917 la tabla de nombres
+C 0x491D el caracter 0, vacio
+C 0x491E FILVRM
+C 0x4921 56 caracteres del titulo
+C 0x4927 desde el caracter 0
+C 0x492C LDIRVM, primer tercio
+C 0x4931 el segundo
+C 0x493B el tercero
+C 0x4941 los colores, comprimidos
+C 0x4944 primer tercio
+C 0x494A segundo
+C 0x4950 tercero
+C 0x4956 ocho sprites de 16x16
+C 0x4959 la tabla de sprites
+C 0x495F LDIRVM
+C 0x4962 sus ocho fichas
+C 0x4965 la tabla de atributos
+C 0x4968 32 bytes
+C 0x496B LDIRVM
+C 0x496E el rotulo XVM, 18 x 6 caracteres
+C 0x4971 fila 3, columna 8
+C 0x4974 seis filas
+C 0x497B 18 columnas
+C 0x4985 la fila siguiente
+C 0x498E NAMCOT, con los caracteres de su marca
+C 0x49A0 los creditos
+C 0x49A3 17 caracteres
+C 0x49AD la segunda linea
+C 0x49B0 19 caracteres
+C 0x49B5 todo el mando, solo al pulsar
+C 0x49BA ya se puede ver
+C 0x49C2 1 PLAYER o 2 PLAYERS
+C 0x49D8 alguien ha elegido
+C 0x49DA nadie: la demo
+C 0x49DF cualquier tecla la corta, pero solo al pulsar
+C 0x49E4 hay partida grabada?
+C 0x49EA no: los cinco mejores
+L 0x49F0 titulo_demo  La demo es la ultima partida, jugada otra vez con el mando que se grabo
+L 0x49F2 titulo_partida
+C 0x49F2 lo elegido: 0 uno, 1 dos
+C 0x49F5 no es la demo
+C 0x49FC y desde ahora hay partida grabada
+B 0x4A00 ===== LA PARTIDA =====
+L 0x4A00 empieza_partida  Tres vidas, cero puntos, la primera fase y los dibujos comunes
+C 0x4A00 tres vidas
+C 0x4A08 cero puntos
+C 0x4A1B las rondas, en 1
+C 0x4A22 el principio de la fase 1
+C 0x4A31 la grabacion, desde el principio
+C 0x4A37 los 32 sprites comunes: nave, disparos, explosiones y enemigos
+C 0x4A3A desde el sprite 0
+C 0x4A3D 32 sprites de 32 bytes
+C 0x4A40 LDIRVM
+C 0x4A43 seis mas: la bomba en el aire y la mira
+C 0x4A46 desde el sprite 0xE8
+C 0x4A4C LDIRVM
+L 0x4A4F empieza_vida  Cada vida: sin disparos ni enemigos, la nave a su velocidad minima y sin laser
+C 0x4A4F los sprites fuera
+C 0x4A52 los tres disparos
+C 0x4A58 (0xFF, no 0xDC: van solos hasta 0xDC)
+C 0x4A5F las 16 fichas del aire
+C 0x4A65 vacias
+C 0x4A67 128 bytes
+C 0x4A6C los objetivos de tierra
+C 0x4A6F sin bomba
+C 0x4A74 195: tres cuartos de punto por vuelta
+C 0x4A7C el disparo normal alcanza 9 puntos
+C 0x4A81 36 vueltas por fila de mapa
+L 0x4AC6 empieza_fase
+C 0x4AC6 los sprites de la fase
+C 0x4ACC en la demo no se anuncia
+C 0x4AE8 el jugador, en 1 o 2
+C 0x4AFD la nave, en el centro
+C 0x4B07 se pinta
+C 0x4B18 las vidas que quedan
+C 0x4B1B en dos cifras
+C 0x4B26 la musica de empezar
+C 0x4B2E hasta que acabe
+L 0x4B31 empieza_pantalla
+C 0x4B31 los sprites de la fase, otra vez
+C 0x4B34 las direcciones valen mientras se mantienen
+C 0x4B39 la pantalla de la partida
+C 0x4B3C abajo, en el centro
+L 0x4B46 empieza_musica
+C 0x4B46 la musica de la fase
+C 0x4B49 el jugador
+C 0x4B4E dos bytes por jugador
+C 0x4B53 donde se reanuda
+C 0x4B57 el punto de control, en el mismo sitio
+L 0x4B5C bucle  El bucle del juego. No espera a la pantalla: da las vueltas que el Z80 le deja
+C 0x4B60 la demo lee la grabacion
+L 0x4B63 bucle_mando
+C 0x4B67 ESC?
+C 0x4B6F en pausa no se sigue
+C 0x4B74 a jugar
+L 0x4B77 bucle_pausa  ESC pone y quita la pausa
+C 0x4B7C cambia
+C 0x4B86 borra PAUSE
+C 0x4B8F y la ventana
+C 0x4B92 la musica desde el principio
+C 0x4B9C PAUSE
+C 0x4BA5 la musica de la pausa
+C 0x4BAA la ventana con la velocidad y el arma
+C 0x4BD6 la velocidad, en dos cifras
+C 0x4BF8 NORMAL
+C 0x4C04 o LASER
+L 0x4C11 bucle_juega
+C 0x4C12 sin el bit de la pausa
+C 0x4C17 graba el mando de esta vuelta
+L 0x4C1C bucle_demo  La demo: cualquier tecla la corta; al acabar la grabacion, los cinco mejores
+C 0x4C23 el mando grabado
+C 0x4C28 se acabo: los cinco mejores
+L 0x4C2E bucle_demo_sigue
+L 0x4C31 vuelta  Una vuelta del juego
+C 0x4C31 el tiempo parado
+C 0x4C38 el mapa, si no se ha acabado
+C 0x4C3B la nave
+C 0x4C3E los objetivos de tierra
+C 0x4C41 la mira
+C 0x4C44 los disparos
+C 0x4C47 la bomba
+C 0x4C4A los enemigos del aire
+C 0x4C4D el premio
+C 0x4C50 una vuelta mas
+C 0x4C5A el mapa se acabo
+C 0x4C60 queda alguien?
+C 0x4C69 fase limpia
+L 0x4C6D vuelta_limpia
+C 0x4C73 256 vueltas de espera
+C 0x4C79 y el mensaje
+L 0x4C7C vuelta_muerte
+C 0x4C82 256 vueltas despues de estallar
+C 0x4C89 en la demo, a los cinco mejores
+C 0x4C95 dos jugadores?
+C 0x4CA1 una vida menos
+C 0x4CA4 sin vidas: GAME OVER
+C 0x4CA7 y sigue el otro solo
+C 0x4CAB las de los dos
+C 0x4CB2 ninguna: al titulo
+C 0x4CB5 le toca al otro
+L 0x4CBF vuelta_un_jugador
+C 0x4CC5 una vida menos
+C 0x4CC8 sin vidas: GAME OVER
+C 0x4CCB al titulo
+L 0x4CCE vuelta_otra_vida  Sigue desde el punto de control
+L 0x4CD4 del_jugador  HL = DE + el jugador, y A lo que hay ahi
+L 0x4CDC musica_fase  La musica de la fase, o la del final si el mapa ya se acabo
+C 0x4CE2 la de la fase
+C 0x4CE6 la del final
+L 0x4CEB sprites_fase  Los 26 sprites de la fase del jugador, desde el sprite 0x80
+C 0x4CEB la tabla de sprites, desde el 0x80
+C 0x4CF4 su fase
+C 0x4CFB dos bytes por fase
+C 0x4CFC la tabla 0x4D0A
+C 0x4D04 832 bytes: 26 sprites
+C 0x4D07 LDIRVM
+D 0x4D0A 0x4D10 dibujos_fases  Los sprites de cada fase: 0x68E6, 0x6B06 y 0x6D66. Se pisan: cada una copia 26 sprites aunque use menos, y la tercera se lleva 96 bytes de codigo detras de los dibujos
+B 0x4D10 ===== FASE LIMPIA =====
+L 0x4D10 fase_limpia  El mensaje de la fase, letra a letra, y a la siguiente
+C 0x4D17 silencio
+C 0x4D1A la ventana
+C 0x4D22 CONGRATURATION
+C 0x4D36 una espera
+C 0x4D39 la fase de antes
+C 0x4D3F una mas
+C 0x4D41 era la primera?
+C 0x4D43 a por la segunda
+C 0x4D8E el principio de la fase 2
+C 0x4D96 dos bytes por jugador
+L 0x4DA1 fase_limpia_segunda
+C 0x4DA1 era la segunda?
+C 0x4DA5 a por la tercera
+C 0x4DF3 el principio de la fase 3
+C 0x4DFB dos bytes por jugador
+L 0x4E05 fase_limpia_tercera  Tras la tercera, la primera otra vez con una ronda mas
+C 0x4E56 la fase, a cero
+C 0x4E5A la ronda, una mas: solo se ensena, no cambia nada
+C 0x4E5B el principio de la fase 1
+C 0x4E63 dos bytes por jugador
+C 0x4E6B monta la pantalla desde cero
+L 0x4E6E fase_limpia_sigue
+C 0x4E6E la ronda y la fase, a la derecha
+C 0x4E71 los sprites de la fase nueva
+C 0x4E74 64 esperas
+L 0x4E76 fase_limpia_espera
+C 0x4E7D quita la ventana
+C 0x4E80 sigue el mapa donde estaba: la fase nueva va detras
+L 0x4E83 ronda_del_jugador  Sin llamar: la ronda del jugador que juega
+L 0x4E8E ronda_y_fase  Escribe ROUND y STAGE con sus numeros
+C 0x4EA7 la ronda, en dos cifras
+C 0x4EC8 la fase, de 1 a 3
+L 0x4ECD queda_alguien  Cuenta los objetivos de tierra enteros y los enemigos del aire; acarreo si no queda ninguno, y C cuantos
+C 0x4ED2 19 fichas de tierra
+C 0x4ED4 vacia?
+C 0x4ED8 0xFE: destruido
+C 0x4EDD la ficha siguiente
+C 0x4EE6 16 fichas del aire
+C 0x4EF3 cuantos son
+C 0x4EF7 ninguno
+L 0x4EFB tiempo_parado  Con el premio 3, ocho tics de 48 vueltas: 384 vueltas sin que nadie se mueva
+C 0x4EFE el tiempo esta parado?
+C 0x4F0E 48 vueltas
+C 0x4F15 ocho tics
+C 0x4F1A se acabo
+C 0x4F1D el tic del reloj
+D 0x4F23 0x4F55 mejores  Los cinco mejores de fabrica: NAMCOT con 500.000, 400.000, 300.000, 200.000 y 100.000 puntos
+B 0x4F55 ===== GAME OVER Y LOS CINCO MEJORES =====
+L 0x4F55 fin_de_partida  GAME OVER, con la entrada del nombre si toca
+C 0x4F58 en la demo no
+C 0x4F5B entra en los cinco mejores?
+C 0x4F61 la musica de GAME OVER
+C 0x4F78 hasta que acabe
+L 0x4F7C entra_en_mejores  Busca el puesto de los puntos, baja a los de detras y pide el nombre
+C 0x4F7F el jugador
+C 0x4F81 dos bytes por jugador
+C 0x4F86 DE = sus puntos
+C 0x4F8C cinco puestos
+L 0x4F8E entra_en_mejores_puesto
+C 0x4F90 los puntos del puesto
+C 0x4F94 los de ahora son mas?
+C 0x4F9E 10 bytes por puesto
+C 0x4FA5 no entra
+L 0x4FA6 entra_en_mejores_mete
+C 0x4FA7 el puesto, de 5 a 1
+C 0x4FAD el nombre va 8 bytes antes
+C 0x4FB2 el quinto no empuja a nadie
+C 0x4FB8 por 10 los que hay detras
+C 0x4FC6 un puesto mas abajo
+C 0x4FCC el nombre, en blanco
+C 0x4FCE 8 letras
+C 0x4FD5 y sus puntos
+C 0x4FDE la musica del nombre
+C 0x5013 los cinco mejores debajo
+C 0x502B el nombre va aqui
+C 0x5030 E columna, D fila
+C 0x5034 C = el caracter de la primera letra
+C 0x503A solo al pulsar
+C 0x503E ocho letras
+L 0x5040 elige_letra
+C 0x5041 empieza en la A
+L 0x5043 elige_letra_espera
+C 0x504A parpadea cada 64 vueltas
+C 0x504E rojo
+L 0x5052 elige_letra_apagada
+C 0x505F el mando
+C 0x5062 izquierda
+C 0x5066 derecha
+C 0x506A disparo: la acepta
+C 0x506E se queda en rojo
+C 0x507C la letra siguiente
+C 0x507E una espera
+C 0x5085 silencio
+L 0x5088 elige_letra_atras  Una letra atras; se saltan los codigos 0x3A-0x3F
+C 0x5089 delante de la @ va el 9
+C 0x508F delante del 0 va el ultimo
+L 0x5099 elige_letra_adelante
+C 0x509A detras del ultimo va el 0
+C 0x50A0 detras del 9 va la @
+L 0x50AA mejores_cinco  La pantalla de los cinco mejores, sin puesto marcado
+C 0x50B0 SCORE BEST 5
+C 0x50C4 ningun puesto en color
+C 0x50CE espera un rato o una tecla
+L 0x50D1 escribe_mejores  SCORE y NAME, y los cinco puestos; el que acaba de entrar, en letra grande de color
+C 0x50EA los puntos del 1.o
+C 0x50F3 es el que acaba de entrar?
+C 0x5107 sus puntos, en grande
+C 0x5112 y su nombre
+C 0x5128 los puntos
+C 0x5133 ocho letras
+C 0x5141 el 2.o acaba de entrar?
+C 0x5181 ocho letras
+C 0x518F el 3.o acaba de entrar?
+C 0x51CF ocho letras
+C 0x51DD el 4.o acaba de entrar?
+C 0x521D ocho letras
+C 0x522B el 5.o acaba de entrar?
+C 0x5269 ocho letras
+L 0x526E espera_o_tecla  8.192 vueltas o una tecla
+C 0x5273 8.192
+C 0x5279 se acabo
+C 0x527A el mando
+L 0x5281 lee_mando  El mando del jugador que juega: el teclado y su mando, juntos
+C 0x5284 el segundo?
+L 0x5287 lee_mando_1  Teclado y mando 1
+C 0x528F juntos
+L 0x5292 lee_mando_2  Teclado y mando 2
+C 0x529A juntos
+L 0x529D esconde_sprites  Los 32 sprites a la fila 0xDC, debajo de la pantalla
+C 0x529D la tabla de atributos
+C 0x52A0 los 32
+C 0x52A2 SETWRT
+C 0x52A6 fuera de la pantalla
+C 0x52AC cuatro bytes por sprite
+L 0x52B3 suma_puntos  Suma HL centenas al jugador, y sube el record si lo pasa; en la demo no
+C 0x52B7 en la demo no suma
+C 0x52C3 los puntos del jugador 2
+C 0x52C8 y se escriben
+L 0x52CE suma_puntos_1
+C 0x52D2 los puntos del jugador 1
+C 0x52D7 y se escriben
+L 0x52DB suma_puntos_record
+C 0x52E1 pasa del record?
+C 0x52E5 record nuevo
+L 0x52EC escribe_record  El record, fila 1
+L 0x52F6 escribe_puntos_1  Los puntos del jugador 1, fila 4
+L 0x5300 escribe_puntos_2  Los puntos del jugador 2, fila 7
+L 0x5308 escribe_puntos  Cinco cifras y "00"
+L 0x530B escribe_cifras
+C 0x530E cinco cifras
+C 0x5313 y dos ceros fijos
+L 0x531A puntos_grandes  Los puntos en letra grande de color
+C 0x531D cinco cifras
+C 0x531F desde el caracter 0x3C
+C 0x5324 los dos ceros
+L 0x532D nombre_grande  El nombre en letra grande de color
+C 0x532D ocho letras
+C 0x532F desde el caracter 0x43
+L 0x5334 descomprime  Colores a la VRAM: un byte tal cual, 1 + valor + cuantos para repetir, 0 para acabar
+C 0x5335 SETWRT
+C 0x533B el 0 acaba
+L 0x5341 descomprime_orden
+C 0x5341 1: repetir
+L 0x534A descomprime_byte
+L 0x534F descomprime_repite
+C 0x534F el valor
+C 0x5352 cuantas veces
+B 0x535C ===== LA PANTALLA DE LA PARTIDA =====
+L 0x535C pantalla_partida  Los caracteres del fondo, las 24 filas del mapa y la columna de los marcadores
+C 0x5362 128 caracteres
+C 0x5368 desde el caracter 0x80
+C 0x536D LDIRVM, primer tercio
+C 0x5372 segundo
+C 0x537C tercero
+C 0x5382 sus colores, comprimidos
+C 0x539B el jugador
+C 0x53A0 dos bytes por jugador
+C 0x53A5 donde se reanuda la fase
+C 0x53AC sin enemigos mientras se monta
+C 0x53BA 24 filas
+L 0x53BC pantalla_partida_fila
+C 0x53C3 22 casillas
+C 0x53C8 los de tierra, a su sitio
+C 0x53CC una fila mas arriba
+C 0x53D8 HI SCORE
+C 0x53EC 1UP
+C 0x53FB 2UP
+C 0x5405 la ronda y la fase
+L 0x540B escribe_vidas  Las naves que quedan, abajo a la derecha: como mucho seis
+C 0x540F en la demo no
+C 0x5410 la nave pequena, cuatro caracteres
+C 0x5413 desde el caracter 0, tercer tercio
+C 0x5419 LDIRVM
+C 0x541C blanco
+C 0x541E los colores
+C 0x5424 FILVRM
+C 0x542A las vidas
+C 0x542E fila 19, columna 23
+C 0x5431 dos filas
+L 0x5433 escribe_vidas_fila
+C 0x5435 tres por fila
+L 0x5437 escribe_vidas_una
+C 0x5437 la que se juega no se pinta
+L 0x543D escribe_vidas_pinta
+C 0x5440 tres columnas
+C 0x5447 tres filas mas abajo
+L 0x544D pinta_nave  Una nave pequena de 2 x 2 caracteres
+C 0x5451 los caracteres 0 y 1
+C 0x5459 la fila de abajo
+C 0x545D los caracteres 2 y 3
+L 0x546A vida_extra  Una vida mas
+B 0x5473 ===== LOS PREMIOS =====
+L 0x5473 premio  El premio que cae: baja un punto por vuelta meciendose, y se coge a menos de 16 puntos
+C 0x5476 hay premio?
+C 0x5478 lo coge?
+L 0x5485 premio_cae
+C 0x5488 un punto mas abajo
+C 0x548B llego abajo?
+C 0x5493 el primer paso?
+C 0x5497 a que lado empieza
+C 0x549B hacia la derecha
+L 0x54A2 premio_izquierda
+L 0x54A9 premio_mece
+C 0x54B5 64 vueltas
+C 0x54BA al otro lado
+L 0x54BF premio_mueve
+C 0x54C5 un punto de lado
+L 0x54C7 premio_pinta
+C 0x54C7 el sprite 5
+C 0x54CA SETWRT
+C 0x54DA el tipo, de 1 a 4
+C 0x54DE cuatro por dibujo
+C 0x54E0 desde el 0x10
+C 0x54E5 magenta
+L 0x54EA premio_cogido
+C 0x54EA 10: mil puntos
+C 0x54F0 la nave parpadea
+C 0x54F5 64 vueltas
+C 0x54FD el 3, el tiempo parado?
+C 0x5501 48 vueltas hasta el primer tic
+L 0x550C premio_velocidad
+C 0x550C el 1, la velocidad?
+C 0x5514 10/256 de punto mas por vuelta
+C 0x551A y el numero que se ensena
+L 0x551D premio_laser
+C 0x551D el 2, el laser?
+C 0x5521 el doble de alto
+C 0x552E y mas rapido
+L 0x5535 premio_vida
+C 0x5535 el 4, una vida
+L 0x553C premio_suena
+L 0x5541 premio_quita  Se acabo el premio
+C 0x5548 el sprite 5
+C 0x554B SETWRT
+C 0x554F fuera
+L 0x5554 premio_toca  Acarreo si la nave esta a menos de 16 puntos del premio en las dos direcciones
+C 0x5558 estallando no coge nada
+C 0x5560 la distancia en columnas
+C 0x5565 16 puntos
+C 0x556F y en filas
+C 0x5574 16 puntos
+C 0x5578 lo coge
+B 0x557C ===== LA MIRA, LA BOMBA Y LOS DISPAROS =====
+L 0x557C mira  La mira de las bombas, 64 puntos por delante de la nave
+C 0x5580 estallando no hay mira
+C 0x5582 el sprite 6
+C 0x5585 SETWRT
+C 0x558C cerca del borde de arriba no cabe
+C 0x5590 fuera
+L 0x5594 mira_fila
+C 0x5594 64 puntos mas arriba
+C 0x559F el dibujo 0xFC
+C 0x55A4 blanco
+L 0x55A9 mira_fuera
+C 0x55A9 el sprite 6
+L 0x55B5 bomba  La bomba: 50 vueltas subiendo un punto y cuatro dibujos de explosion. Solo hay una
+C 0x55B8 el boton de la bomba
+C 0x55C0 no hay bomba
+C 0x55C6 ya estalla?
+C 0x55CA el sprite 7
+C 0x55CD SETWRT
+C 0x55DE el dibujo, de 0 a 4
+C 0x55E1 cuatro por dibujo
+C 0x55E3 desde el 0xE8
+C 0x55E8 blanco
+C 0x55F5 un punto mas arriba
+C 0x55F9 no pasa del borde de arriba
+C 0x5602 lo que dura el dibujo
+C 0x560E diez vueltas
+C 0x5613 el siguiente
+L 0x5615 suelta_bomba
+C 0x5619 estallando no
+C 0x561E ya hay una
+C 0x5625 ocho puntos por delante de la nave
+C 0x5634 el ruido de la bomba al caer
+L 0x563A bomba_estalla
+C 0x563C acaba de llegar?
+C 0x563E la explosion
+C 0x5648 no hay bomba
+C 0x5655 diez vueltas
+C 0x565A el ultimo dibujo?
+C 0x565E se acabo
+L 0x5663 bomba_pinta
+C 0x5663 el sprite 7
+C 0x5679 los dibujos de la explosion
+C 0x567D desde el 0x20
+C 0x5682 blanco
+C 0x568A el siguiente
+L 0x568C disparos  Los disparos: tres a la vez, como mucho
+C 0x568C se mueven
+C 0x5692 el boton de disparo
+C 0x5697 el sprite 2
+C 0x569A SETWRT
+C 0x56A1 tres
+L 0x56A3 disparos_pinta
+C 0x56B0 laser?
+C 0x56B3 el disparo normal
+C 0x56B5 blanco
+L 0x56B9 disparos_laser
+C 0x56B9 el dibujo del laser
+C 0x56BB cian
+L 0x56C8 mueve_disparos  Dos puntos hacia arriba cada vez que la fraccion se acaba: tres de cada cuatro vueltas, o casi todas con el laser
+C 0x56CF la fraccion
+C 0x56D1 todavia no
+C 0x56D6 tres
+L 0x56D8 mueve_disparos_uno
+C 0x56DA no hay
+C 0x56DE dos puntos
+L 0x56E1 mueve_disparos_borde
+C 0x56E2 por encima del borde?
+C 0x56EA se acabo el disparo
+L 0x56F2 dispara  Un disparo nuevo desde la nave, si hay sitio
+C 0x56F6 estallando no
+C 0x56FB tres
+C 0x56FE libre?
+C 0x5705 sale de la nave
+C 0x5712 laser?
+C 0x5715 el ruido del disparo
+C 0x5719 el ruido del laser
+L 0x571E dispara_otro
+B 0x5723 ===== LOS OBJETIVOS DE TIERRA =====
+L 0x5723 tierra  Los 19 objetivos de tierra: primero las cuentas de todos, luego se redibujan los que cambian
+C 0x5727 19 fichas
+L 0x5729 tierra_ficha
+C 0x572C la copia de trabajo
+C 0x5734 su vuelta
+C 0x573E y de vuelta a su sitio
+C 0x5741 8 bytes por ficha
+C 0x5749 19 fichas
+L 0x574B tierra_dibuja
+C 0x574E vacia
+C 0x5751 0xFE: destruido
+C 0x575D ha cambiado?
+C 0x5762 el tipo
+C 0x5768 su color
+C 0x5772 dos bytes por tipo
+C 0x5773 los dibujos de cada tipo
+C 0x577D el paso
+C 0x5782 32 bytes por dibujo
+C 0x5788 su primer caracter
+C 0x5789 cuatro caracteres
+L 0x578B tierra_dibuja_uno
+C 0x578F el dibujo siguiente
+C 0x5793 el caracter siguiente
+L 0x5797 tierra_dibuja_sigue
+C 0x5798 8 bytes por ficha
+L 0x57A2 tierra_vuelta  Un objetivo: al acabar su cuenta cambia de dibujo y hace lo suyo; si la bomba estalla encima, cae y puede soltar un premio
+C 0x57A6 vacia
+C 0x57A8 0xFE: destruido
+C 0x57AB 0xFF: estalla
+C 0x57B4 dos bytes por tipo
+C 0x57B5 la tabla 0x58CD
+C 0x57BD sin cambios
+C 0x57C1 su cuenta
+C 0x57C7 las vueltas de cada dibujo
+C 0x57CC hay que redibujarlo
+L 0x57D1 tierra_paso
+C 0x57D5 el paso siguiente
+C 0x57DE se acabo la lista?
+C 0x57E2 el dibujo
+L 0x57E8 tierra_paso_primero
+C 0x57EB vuelve al primero
+L 0x57F2 tierra_actua
+C 0x57F5 con el tiempo parado no dispara
+C 0x5800 dos bytes por tipo
+C 0x5801 su rutina
+L 0x580C tierra_bomba
+C 0x580C la bomba estalla encima?
+C 0x5811 mil puntos
+C 0x581C 0xFF: estalla
+C 0x5822 con el tiempo parado no suelta nada
+C 0x5828 ya cae un premio
+C 0x582B el contador de vueltas decide
+C 0x582E de 0 a 2: una vida
+L 0x5836 tierra_premio_tiempo
+C 0x5836 de 3 a 6: el tiempo parado
+C 0x583D solo si quedan siete o mas
+C 0x5844 y no al final de la fase
+L 0x584C tierra_premio_comun
+C 0x584C de 7 a 126, velocidad (par) o laser (impar); de 127 en adelante, nada
+C 0x5852 1 velocidad, 2 laser
+C 0x585B el laser sale una vez por vida
+L 0x5860 tierra_premio_tope
+C 0x5869 ya va al maximo?
+L 0x5870 tierra_premio_sale
+C 0x5873 sale de donde estaba el objetivo
+C 0x587F 64 vueltas hacia cada lado
+L 0x5885 tierra_escombro  El objetivo se cambia por el dibujo de los escombros
+C 0x5885 gris sobre rojo
+C 0x588D los escombros
+C 0x5890 cuatro caracteres
+L 0x5892 tierra_escombro_uno
+C 0x589E 0xFE: destruido
+L 0x58A4 tierra_tocada  Acarreo si la bomba estalla a menos de 16 puntos en las dos direcciones
+C 0x58A7 la bomba estalla?
+C 0x58B1 la distancia en filas
+C 0x58B6 16 puntos
+C 0x58C0 y en columnas
+C 0x58C5 16 puntos
+C 0x58C9 le ha dado
+D 0x58CD 0x58D5 tierra_animaciones  La animacion de cada tipo de tierra
+D 0x58D5 0x58D9 tierra_colores  El color de cada tipo de tierra: E0, E0, F0 y C0
+D 0x58D9 0x58FC tierra_pasos  Las cuatro animaciones: las vueltas de cada dibujo, los dibujos y 0xFF
+D 0x58FC 0x5904 tierra_rutinas  La rutina de cada tipo de tierra
+L 0x5904 tierra_0  Dispara al abrirse del todo (dibujo 2)
+C 0x5907 abierto?
+C 0x590B el disparo apuntado
+L 0x5915 tierra_1  La torreta: gira hacia la nave y dispara en su rumbo, solo en las 31 primeras vueltas de cada 256
+C 0x5915 mira hacia la nave
+C 0x591E pasa de 31?
+C 0x5928 dos bytes por rumbo
+C 0x5929 los ocho pasos
+C 0x5933 16 puntos hacia alla
+C 0x593E y 16 de lado
+C 0x5944 el disparo apuntado
+L 0x594A rumbo_a_nave  A = el rumbo (0-7) de la ficha a la nave: 0 izquierda, 2 arriba, 4 derecha, 6 abajo
+C 0x594D ningun bit
+C 0x594F la columna
+C 0x5958 la nave esta a la derecha
+C 0x595E a la izquierda
+C 0x5961 la mitad
+C 0x5964 la fila
+C 0x596D la nave esta abajo
+C 0x5973 arriba
+C 0x5976 la mitad
+C 0x597A menos de la mitad que la otra?
+C 0x597D entonces va recto
+C 0x5982 y al reves
+C 0x598C de bits a rumbo
+D 0x5995 0x59A2 bits_a_rumbo  De los cuatro bits de lado al rumbo 0-7
+L 0x59A2 tierra_2  Dispara al abrirse (dibujo 2)
+C 0x59A5 abierto?
+L 0x59AF tierra_3  Dispara cuando su giro pasa por el rumbo de la nave
+C 0x59AF el rumbo de la nave
+C 0x59B5 mira hacia alli?
+C 0x56BD el dibujo
+C 0x56C0 el color
+C 0x56C4 el siguiente disparo
+B 0x59BE ===== LOS ENEMIGOS DEL AIRE =====
+L 0x59BE aire  Las 16 fichas del aire, una vuelta cada una, y sus sprites. Cada vuelta empieza a pintar por una ficha distinta, para que no parpadeen siempre los mismos
+C 0x59C2 16 fichas
+L 0x59C4 aire_ficha
+C 0x59C7 la copia de trabajo
+C 0x59CA 8 bytes por ficha
+C 0x59CF su vuelta
+C 0x59D9 y de vuelta a su sitio
+C 0x59DC la ficha siguiente
+C 0x59E4 la primera que se pinta
+C 0x59EA por 8
+C 0x59EF el sprite 16
+C 0x59F2 SETWRT
+C 0x59F6 16 fichas
+L 0x59F8 aire_pinta
+C 0x59FD vacia?
+C 0x5A00 fuera de la pantalla
+L 0x5A03 aire_pinta_ficha
+C 0x5A03 fila, columna, dibujo y color
+C 0x5A0D la ficha siguiente
+C 0x5A13 detras de la ultima
+C 0x5A17 se paso?
+C 0x5A1B la primera
+C 0x5A26 16 fichas
+C 0x5A2B la proxima vuelta empieza una mas alla
+L 0x5A2F aire_vuelta  Un enemigo: su rutina, los bordes de la pantalla, el choque con la nave, el disparo y su dibujo
+C 0x5A33 vacia
+C 0x5A34 0xFF: estalla
+C 0x5A3D dos punteros por tipo
+C 0x5A42 la tabla 0x5CBB
+C 0x5A4B con el tiempo parado no se mueve
+C 0x5A50 su rutina
+C 0x5A56 su animacion: puntos, color y un dibujo por estado
+C 0x5A5D se va por un lado
+C 0x5A64 0xC0-0xEE: fuera por abajo
+C 0x5A6F el estado 0xFF no choca
+C 0x5A72 choca con la nave?
+C 0x5A77 sus puntos tambien cuentan
+C 0x5A7A la musica de la muerte
+L 0x5A7F aire_disparo
+C 0x5A7F le ha dado un disparo?
+C 0x5A84 sus puntos
+C 0x5A87 el ruido
+C 0x5A8C el primer dibujo de la explosion, enseguida
+C 0x5A96 0xFF: estalla
+L 0x5A99 aire_dibujo
+C 0x5A99 detras de los puntos
+C 0x5A9A el color
+C 0x5AA5 el dibujo del estado
+L 0x5AAB aire_puntos  Suma los puntos del tipo: el primer byte de su animacion
+L 0x5AB4 aire_fuera  Fuera de la pantalla: la ficha queda libre
+L 0x5AB9 cuenta_atras  Baja la cuenta de la ficha sin pasar de cero, y la deja en A
+L 0x5AC4 cuenta  Baja la cuenta de la ficha y la deja en A; HL la senala, para volver a ponerla
+L 0x5ACA aire_estalla  Cuatro dibujos de explosion, 16 vueltas cada uno
+C 0x5AD3 16 vueltas mas
+C 0x5ADD el ultimo?
+C 0x5AE4 cuatro por dibujo
+C 0x5AE6 desde el 0x20
+C 0x5AEB blanco
+L 0x5AF1 salta_hl  Salta a la rutina de HL: hace de `call (hl)`
+L 0x5AF2 disparo_da  Acarreo si alguno de los tres disparos toca la ficha. El disparo normal desaparece; el laser sigue
+C 0x5AFA tres disparos
+L 0x5AFC disparo_da_uno
+C 0x5B00 la distancia en filas
+C 0x5B05 el alto del disparo: 9 o 16
+C 0x5B0C y en columnas
+C 0x5B11 14 puntos
+C 0x5B1C el disparo normal se gasta
+L 0x5B1E disparo_da_si
+L 0x5B21 disparo_da_otro
+L 0x5B29 choca_nave  Acarreo si la ficha esta a menos de 14 puntos de la nave en las dos direcciones, y la nave empieza a estallar
+C 0x5B2E ya estaba estallando
+C 0x5B36 la distancia en filas
+C 0x5B3B 14 puntos
+C 0x5B43 y en columnas
+C 0x5B48 14 puntos
+C 0x5B4C el primer dibujo sera el 0
+C 0x5B52 el enemigo desaparece
+C 0x5B5F ha chocado
+B 0x5B65 ===== LA NAVE =====
+L 0x5B65 nave  La nave: se mueve un punto cada vez que la fraccion se acaba; parpadea al coger un premio
+C 0x5B6B menos la velocidad
+C 0x5B6F todavia no
+C 0x5B74 izquierda
+C 0x5B79 arriba
+C 0x5B7E derecha
+C 0x5B83 abajo
+L 0x5B88 nave_sigue
+C 0x5B8C estalla
+C 0x5B92 parpadea?
+L 0x5B95 nave_pinta  Los dos sprites de la nave: gris el primero, blanco el segundo
+C 0x5B95 el sprite 0
+C 0x5B98 SETWRT
+C 0x5BA8 el dibujo 0
+C 0x5BAC gris
+C 0x5BBD el dibujo 4
+C 0x5BC2 blanco
+L 0x5BC7 nave_parpadea  Lo mismo, con el segundo sprite entre blanco y rojo
+C 0x5BCB el sprite 0
+C 0x5BCE SETWRT
+C 0x5BDE el dibujo 0
+C 0x5BE2 gris
+C 0x5BF3 el dibujo 4
+C 0x5C02 era blanco?
+C 0x5C06 rojo claro
+L 0x5C0A nave_parpadea_blanco
+L 0x5C10 nave_estalla  Cuatro dibujos de explosion, 16 vueltas cada uno
+C 0x5C1C 16 vueltas
+C 0x5C22 el ultimo?
+C 0x5C26 ya puede acabar la vida
+L 0x5C2C nave_estalla_dibujo
+C 0x5C33 despues, fuera de la pantalla
+L 0x5C38 nave_estalla_pinta
+C 0x5C38 cuatro por dibujo
+C 0x5C3A desde el 0x20
+C 0x5C3D el sprite 0
+C 0x5C40 SETWRT
+C 0x5C54 blanco
+C 0x5C59 el segundo, fuera
+L 0x5C5F nave_izquierda
+C 0x5C64 el borde
+L 0x5C6B nave_arriba
+C 0x5C70 el borde
+L 0x5C77 nave_derecha
+C 0x5C7C hasta la columna 160
+L 0x5C84 nave_abajo
+C 0x5C89 hasta la fila 176
+B 0x5C91 ===== LA GRABACION DEL MANDO =====
+L 0x5C91 lee_grabacion  El mando grabado en esta vuelta; acarreo si se acabo
+C 0x5C96 8.192 bytes desde 0xC439
+C 0x5C9F no hay mas
+L 0x5CA7 graba_mando  Apunta el mando de esta vuelta; cuando se llena, machaca el ultimo byte
+C 0x5CAC 8.192 bytes desde 0xC439
+C 0x5CB5 lleno: se queda en el ultimo
+B 0x5CBB ===== LAS FICHAS DE LOS ENEMIGOS =====
+D 0x5CBB 0x5D3F aire_tipos  Los 33 tipos del aire: su rutina y su animacion
+D 0x5D3F 0x5DE3 aire_animaciones  La animacion de cada tipo: los puntos, en centenas, el color y un dibujo por estado
+L 0x5DE3 dispara_desde_aqui  Crea un enemigo del tipo C en el sitio de la ficha
+B 0x5DEA ===== COMO SE MUEVE CADA TIPO =====
+L 0x5DEA aire_04  Baja recto y, a 32 puntos de la nave, se echa a un lado, hacia ella
+C 0x5DF0 60 vueltas
+C 0x5DF5 ya se ha echado a un lado?
+C 0x5DFE la distancia en filas
+C 0x5DFF a 32 puntos justos
+C 0x5E09 a que lado queda
+C 0x5E0A a la derecha, 2
+C 0x5E0E a la izquierda, 1
+C 0x5E12 un punto de lado
+L 0x5E19 aire_04_mueve
+C 0x5E1D ya no baja
+C 0x5E22 un punto abajo
+L 0x5E25 aire_04_lado
+L 0x5E2E aire_05  Baja en zigzag: cambia de lado cada 50 vueltas
+C 0x5E34 50 vueltas
+C 0x5E3C el tercer estado?
+C 0x5E40 a la izquierda
+L 0x5E44 aire_05_lado
+L 0x5E4C aire_05_mueve
+L 0x5E56 aire_baja  Un punto abajo, y nada mas
+L 0x5E5B aire_07  Baja hacia el lado de la nave y dispara recto cada dos cambios
+C 0x5E66 a que lado queda
+C 0x5E67 a la derecha
+C 0x5E6B a la izquierda
+L 0x5E6D aire_07_lado
+C 0x5E70 20 vueltas
+C 0x5E78 en el estado 1
+C 0x5E83 a menos de 16 puntos no dispara
+C 0x5E87 un disparo del tipo 0x16
+C 0x5E8D diez puntos por delante
+L 0x5E94 aire_07_estado
+C 0x5E98 dos dibujos
+L 0x5EA0 aire_07_mueve
+L 0x5EAA aire_08  Baja disparando cada 60 vueltas; al pasar de largo se da la vuelta y sube
+C 0x5EAD ya sube?
+C 0x5EB7 a su altura, hasta 16 puntos por debajo
+C 0x5EBB da la vuelta
+L 0x5EC0 aire_08_mueve
+C 0x5EC9 un punto arriba
+L 0x5ECB aire_08_baja
+C 0x5ED8 60 vueltas
+C 0x5EDA un disparo del tipo 0x17
+C 0x5EE0 diez puntos por delante
+L 0x5EEA aire_09  Baja y, al pasar de largo, sube. Ninguna fase lo saca
+C 0x5EED ya sube?
+C 0x5EF7 a su altura, hasta 16 puntos por debajo
+C 0x5EFB da la vuelta
+L 0x5F00 aire_09_mueve
+C 0x5F09 abajo
+L 0x5F0C aire_09_sube
+L 0x5F0E aire_0a  Baja y, a la altura de la nave, cruza hacia ella
+C 0x5F11 ya cruza?
+C 0x5F1B a menos de 16 puntos
+C 0x5F1F todavia no
+L 0x5F25 aire_0a_cruza
+C 0x5F2B a que lado queda
+C 0x5F2C a la derecha
+C 0x5F30 a la izquierda
+L 0x5F32 aire_0a_estado
+C 0x5F35 el dibujo: 1 o 3
+L 0x5F3A aire_0a_mueve
+C 0x5F40 un punto abajo
+L 0x5F41 aire_0a_lado
+L 0x5F4A aire_0b  Da vueltas en circulo: un rumbo cada diez vueltas. Ninguna fase lo saca
+C 0x5F50 la primera vez
+C 0x5F55 40 vueltas
+L 0x5F5A aire_0b_gira
+C 0x5F65 ocho rumbos
+L 0x5F6E aire_0b_cuenta
+C 0x5F74 diez vueltas
+L 0x5F77 aire_rumbo_giro
+C 0x5F77 los ocho pasos en circulo
+L 0x5F7A aire_rumbo  Suma a la ficha el paso 0xC316 de la tabla DE: fila y columna
+L 0x5F7D aire_rumbo_a  Lo mismo con el paso A
+C 0x5F80 dos bytes por paso
+C 0x5F82 la fila
+C 0x5F89 la columna
+L 0x5F8E aire_0c  Baja disparando cada 80 vueltas
+C 0x5F94 40 vueltas
+C 0x5F9A dos dibujos
+L 0x5F9F aire_0c_estado
+C 0x5FA3 una de cada dos
+C 0x5FA5 un disparo del tipo 0x17
+C 0x5FAB ocho puntos por delante
+L 0x5FB2 aire_0c_baja
+L 0x5FB5 aire_0d  Baja y dispara una vez, a 90 puntos de la nave. Ninguna fase lo saca
+C 0x5FBB 40 vueltas
+C 0x5FC1 dos dibujos
+L 0x5FC6 aire_0d_estado
+L 0x5FC9 aire_0d_mira
+C 0x5FD0 90 puntos justos
+C 0x5FD4 un disparo del tipo 0x17
+C 0x5FDA diez puntos por delante
+L 0x5FE4 aire_0e  Se para a 100 puntos de la nave y suelta tres disparos por vuelta mientras queden fichas libres
+C 0x5FEA 40 vueltas
+C 0x5FF0 dos dibujos
+L 0x5FF5 aire_0e_estado
+L 0x5FF8 aire_0e_mira
+C 0x5FFB con la cuenta por encima de 40 esta parado
+C 0x5FFF la cuenta entre 32: vale 3 de la 127 a la 96
+C 0x600B 32 vueltas seguidas
+C 0x600F tres disparos en cada una
+L 0x6014 aire_0e_baja
+C 0x601B 100 puntos justos
+C 0x601F se para 160 vueltas
+L 0x6024 aire_0e_mueve
+L 0x6029 rafaga  Tres disparos del tipo 0x18, a la derecha, en medio y a la izquierda
+C 0x602F 18 puntos a la derecha
+C 0x6033 diez por delante
+C 0x603A en medio
+C 0x6040 diez por delante
+C 0x6047 18 puntos a la izquierda
+C 0x6051 diez por delante
+L 0x6058 aire_0f  Gira en circulo, 20 vueltas por rumbo y 50 el primero. Ninguna fase lo saca con este numero
+C 0x605B la primera vez
+C 0x6062 50 vueltas
+L 0x6067 aire_0f_gira
+C 0x606F 20 vueltas
+C 0x6075 el rumbo siguiente
+L 0x6076 aire_0f_dibujo
+C 0x6079 un dibujo cada vuelta
+L 0x6081 aire_0f_otro
+L 0x6083 aire_0f_rumbo
+C 0x608A ocho rumbos
+L 0x6094 aire_0f_mueve
+L 0x609A aire_10  Baja y suelta dos enemigos del tipo 0x19, en las filas 100 y 120
+C 0x60A0 cinco vueltas
+C 0x60A6 dos dibujos
+L 0x60AB aire_10_estado
+L 0x60AE aire_10_mira
+C 0x60B1 la fila 100
+C 0x60B5 el tipo 0x19
+L 0x60BA aire_10_segunda
+C 0x60BA la fila 120
+C 0x60BE el tipo 0x19
+L 0x60C3 aire_10_baja
+L 0x60C6 aire_11  Baja a tirones, sin disparar. Ninguna fase lo saca
+C 0x60CC 20 vueltas
+C 0x60D2 dos dibujos
+L 0x60D7 aire_11_estado
+L 0x60DA aire_11_baja
+C 0x60DD dos vueltas si y dos no
+L 0x60E3 aire_12  Baja a tirones, con cuatro dibujos y sin disparar
+C 0x60E9 20 vueltas
+C 0x60EF cuatro dibujos
+L 0x60F4 aire_12_estado
+L 0x60F7 aire_12_baja
+C 0x60FA dos vueltas si y dos no
+L 0x6100 aire_1a  Baja a tirones y dispara a la nave cada 70 vueltas
+C 0x6106 35 vueltas
+C 0x610C dos dibujos
+L 0x6111 aire_1a_estado
+C 0x6118 el disparo apuntado
+C 0x611E diez puntos por delante
+L 0x6125 aire_1a_baja
+C 0x6128 dos vueltas si y dos no
+L 0x6130 aire_1a_fin
+L 0x6131 aire_1b  Como el tipo 3. Tiene un disparo a 48 puntos de la nave que nunca sale: pide el estado 0 y 0x6330 acaba de quitarlo
+C 0x6137 el estado 0 dura una vuelta y ya ha pasado: siempre salta
+C 0x6141 a 48 puntos justos
+C 0x6145 el disparo apuntado
+L 0x614A aire_1b_fin
+L 0x614B aire_1c  Se mueve como el tipo 0x0F
+L 0x614E aire_1d  Baja a tirones y suelta dos disparos del tipo 0x21 cada 30 vueltas, uno a cada lado
+C 0x6156 30 vueltas
+C 0x615C cuatro dibujos
+L 0x6161 aire_1d_dispara
+C 0x6164 el tipo 0x21
+C 0x616A 18 puntos a la derecha
+C 0x616E diez por delante
+C 0x6175 el tipo 0x21
+C 0x617B 18 puntos a la izquierda
+C 0x617F diez por delante
+L 0x6186 aire_1d_baja
+C 0x6189 dos vueltas si y dos no
+L 0x618F aire_1e  Baja hasta la altura de la nave, le dispara y sube
+C 0x6192 ya sube?
+C 0x619C a su altura, hasta 32 puntos por debajo
+C 0x61A5 el disparo apuntado
+C 0x61AB diez puntos por delante
+L 0x61B2 aire_1e_mueve
+C 0x61BB un punto abajo
+L 0x61BD aire_1e_sube
+L 0x61BF aire_1f  Como el tipo 7, con cuatro dibujos y el disparo del tipo 0x17
+C 0x61CB a que lado queda
+C 0x61CC a la derecha
+C 0x61D0 a la izquierda
+L 0x61D2 aire_1f_lado
+C 0x61D5 20 vueltas
+C 0x61DD en el estado 1
+C 0x61E8 a menos de 16 puntos no dispara
+C 0x61EC un disparo del tipo 0x17
+C 0x61F2 diez puntos por delante
+L 0x61F9 aire_1f_estado
+C 0x61FD cuatro dibujos
+L 0x6202 aire_1f_mueve
+L 0x6210 aire_20  Como el tipo 0x1F, con dos dibujos
+C 0x621B a que lado queda
+C 0x621C a la derecha
+C 0x6220 a la izquierda
+L 0x6222 aire_20_lado
+C 0x6225 20 vueltas
+C 0x622D en el estado 1
+C 0x6238 a menos de 16 puntos no dispara
+C 0x623C un disparo del tipo 0x17
+C 0x6242 diez puntos por delante
+L 0x6249 aire_20_estado
+C 0x624D dos dibujos
+L 0x6252 aire_20_guarda
+L 0x6255 aire_lado_y_baja  Un punto de lado y otro abajo
+L 0x6260 aire_13  El disparo apuntado: al nacer toma el rumbo de la nave y ya no lo cambia. Vale 300 puntos y se puede derribar
+C 0x6263 ya tiene rumbo?
+C 0x6267 el rumbo hacia la nave
+C 0x626D ya lo tiene
+L 0x6273 aire_13_vuela
+C 0x6273 los ocho pasos
+L 0x6279 aire_14  Un disparo que baja recto, dos puntos por vuelta
+L 0x627F aire_21  Un disparo recto que gira: tres dibujos, dos puntos por vuelta
+C 0x6283 tres dibujos
+L 0x6288 aire_21_baja
+L 0x6291 aire_19  Lo que suelta el tipo 0x10: sube, se abre hacia el lado de la nave, cae en diagonal diez vueltas y luego recto
+C 0x6296 el estado 0, sube
+C 0x629C ya tiene lado?
+C 0x62A4 a que lado queda
+C 0x62A5 a la derecha
+C 0x62A9 a la izquierda
+L 0x62AB aire_19_lado
+C 0x62AE 20 vueltas
+L 0x62B3 aire_19_sube
+C 0x62BF 30 vueltas
+L 0x62C4 aire_19_arriba
+L 0x62C8 aire_19_abre
+C 0x62CA el estado 1, se abre
+C 0x62E0 las diez primeras sube y luego baja
+C 0x62E4 baja
+L 0x62E7 aire_19_abre_sube
+L 0x62E8 aire_19_abre_fin
+C 0x62F2 20 vueltas
+L 0x62F7 aire_19_vaiven
+C 0x62F8 el estado 2, se mece
+C 0x6304 el paso, al reves; ya no se usa
+L 0x630B aire_19_mece
+C 0x630B las diez ultimas, sin lado
+L 0x6317 aire_19_baja
+L 0x631A aire_19_fin
+L 0x631B aire_19_cambia
+C 0x631D dos vueltas
+C 0x6320 y el paso, uno menos
+C 0x6324 A vale 2: nunca es cero y lo de abajo no se ejecuta
+C 0x6327 (nunca llega aqui)
+L 0x632F aire_19_vuelve
+L 0x6330 aire_03  Baja recto 64 vueltas y luego da circulos: 24 vueltas por rumbo, y 96 bajando entre uno y otro
+C 0x6334 la primera vez
+C 0x6337 los ocho pasos en circulo
+C 0x6343 24 vueltas
+C 0x634C dio la vuelta entera?
+C 0x6350 96 vueltas
+L 0x6357 aire_03_estado
+L 0x635A aire_03_fin
+L 0x635B aire_03_empieza
+C 0x635B 64 vueltas bajando
+D 0x6366 0x6376 circulo  Los ocho pasos de una vuelta, fila y columna: abajo, abajo izquierda, izquierda, arriba izquierda, arriba, arriba derecha... Empieza bajando
+D 0x6376 0x6386 pasos_rumbo  El paso de cada rumbo de 0x594A, fila y columna: izquierda, arriba izquierda, arriba, arriba derecha, derecha, abajo derecha, abajo, abajo izquierda
+L 0x6386 aire_02  Baja de dos en dos hasta la fila 64, dispara a la nave y se va por donde vino
+C 0x6389 ya sube?
+C 0x638D dos puntos abajo
+C 0x6393 la fila 64
+C 0x6397 a subir
+C 0x639C el disparo apuntado
+L 0x63A1 aire_02_baja
+C 0x63AE cuatro vueltas por dibujo
+C 0x63B4 dos dibujos
+L 0x63B9 aire_02_fin
+L 0x63BA aire_02_sube
+C 0x63BA dos puntos arriba
+C 0x63C5 cuatro vueltas por dibujo
+C 0x63CE los dibujos 2 y 3
+L 0x63D4 aire_02_estado
+L 0x63D7 aire_02_nada
+L 0x63D8 aire_01  Baja hasta la fila 64 y desde ahi cae en diagonal hacia el lado de la nave
+C 0x63DB ya va en diagonal?
+C 0x63E0 tres dibujos
+L 0x63E5 aire_01_estado
+C 0x63E8 un punto abajo
+C 0x63ED la fila 64
+C 0x63F9 a que lado esta la nave
+C 0x63FD a la izquierda, o justo encima
+C 0x63FF a la derecha
+L 0x6403 aire_01_izquierda
+L 0x6405 aire_01_lado
+L 0x6408 aire_01_fin
+L 0x6409 aire_01_diagonal
+C 0x640D los dibujos 3, 4 y 5
+L 0x6413 aire_01_cae
+C 0x6419 un punto abajo
+C 0x641D y otro de lado
+C 0x5AAC los puntos, en centenas
+C 0x5AAF al marcador
+B 0x7046 ===== EL MOTOR DE SONIDO =====
+L 0x7046 suena_musica  Acarreo si suena una musica
+C 0x704A suena?
+C 0x704E si
+L 0x7050 suena_musica_no
+L 0x7053 empieza_sonido  Las variables a cero y los dos ganchos: H.KEYI se queda la interrupcion entera y H.TIMI mueve el sonido
+C 0x7058 0xC317-0xC438
+C 0x7060 290 bytes
+C 0x7065 F1 C3: `pop af` y `jp`
+C 0x7068 H.KEYI
+C 0x706B a donde salta
+C 0x706E 0xFD9A queda en `pop af / jp 0x7087`
+C 0x7071 `jp`
+C 0x7073 a donde salta
+C 0x7076 H.TIMI
+C 0x7079 `jp 0x70BB`
+C 0x707C ningun efecto
+L 0x7087 interrupcion  La interrupcion, en lugar de la de la BIOS: llama a H.TIMI si es la de la pantalla y vuelve al juego sin leer el teclado
+C 0x7088 el puerto del VDP, de la BIOS
+C 0x708D el registro de estado
+C 0x708F fin de la pantalla?
+C 0x7093 H.TIMI
+L 0x7096 interrupcion_vuelve
+C 0x7096 los registros que guardo la BIOS
+C 0x709E el juego alternativo
+L 0x70A6 quita_sonido  Sin llamar: deja H.TIMI en `ret`
+C 0x70A9 `ret`
+C 0x70AB H.TIMI
+L 0x70B2 psg  El registro D del PSG con el valor E
+C 0x70B4 el registro
+C 0x70B7 el valor
+L 0x70BB cuadro_sonido  Lo que hace H.TIMI: un tic del motor
+C 0x70BB los registros que toca el motor
+C 0x70BF 0 un tic, 0xFF nada
+C 0x70C2 el tic
+C 0x70C5 y como estaban
+L 0x70CA pide_sonido  Atiende el sonido A en el acto y deja a la interrupcion seguir
+C 0x70D4 silencio?
+C 0x70D8 desde ahora, un tic por interrupcion
+L 0x70D9 pide_sonido_deja
+L 0x70E2 motor  A: 0xFF calla, 0 un tic, 1-0x7F empieza un efecto y 0x80 en adelante una musica
+C 0x70E6 silencio
+C 0x70E9 y nada mas
+L 0x70EC motor_efecto
+C 0x70ED un tic
+C 0x70F0 una musica
+C 0x70F6 el mismo que suena?
+C 0x70FA el numero menor manda: uno mayor no lo corta
+C 0x70FD de 1 en adelante
+C 0x7101 dos bytes por efecto
+C 0x7102 la tabla 0x7B2E
+C 0x7111 suena un efecto
+C 0x7114 las tres voces del efecto
+L 0x7118 motor_musica
+C 0x7119 antes, silencio
+C 0x711D el numero, sin el bit 7
+C 0x7122 dos bytes por musica
+C 0x7123 la tabla 0x7BE6
+C 0x7136 suena una musica
+C 0x7139 las tres voces de la musica
+C 0x713C no vuelve a empezar, salvo que lo pida
+L 0x7145 motor_tic  Un tic: la musica que acaba y tiene la orden 0xFD vuelve a empezar; luego el efecto, la musica y los volumenes
+C 0x7148 suena la musica?
+C 0x714E vuelve a empezar?
+C 0x7151 el principio
+C 0x715B suena una musica
+C 0x7163 las voces
+L 0x7166 motor_tic_efecto
+C 0x7169 el bit 0, el efecto
+C 0x716E el efecto
+L 0x7177 motor_tic_musica
+C 0x7177 el bit 1, la musica
+C 0x717C la musica
+L 0x7185 motor_tic_voces
+L 0x7189 musica_tic  Resta el ritmo; al pasar de cero lee notas hasta la siguiente espera
+C 0x7196 menos el ritmo
+C 0x719B todavia no
+C 0x719D A = lo que dura
+C 0x71A0 por 64
+C 0x71A4 mas lo que sobraba
+L 0x71A9 efecto_tic  Lo mismo con el efecto
+C 0x71B1 menos el ritmo
+C 0x71B6 todavia no
+C 0x71B8 A = lo que dura
+C 0x71BB por 64
+C 0x71BF mas lo que sobraba
+L 0x71C4 palabra_pista  Dos bytes de la pista en HL
+L 0x71CD byte_pista  El byte siguiente de la musica o del efecto, segun 0xC3DF
+C 0x71D4 dos bytes por puntero
+C 0x71D5 el de la musica o el del efecto
+C 0x71DD el byte
+C 0x71DE el siguiente
+L 0x71E6 prepara_musica  Ritmo 150 y las voces 0, 1 y 2
+C 0x71E6 el ritmo de siempre
+L 0x71F0 prepara_musica_voz
+C 0x71F8 tres voces
+C 0x71FC en la interrupcion siguiente
+L 0x7203 prepara_voz  La voz de 0xC3F4 callada y con todo a cero; el volumen maximo, 14
+C 0x7203 14
+C 0x7254 calla?
+C 0x725B y su canal en silencio
+L 0x725F prepara_efecto  Ritmo 400 y las voces 3, 4 y 5
+C 0x725F el ritmo de los efectos
+C 0x7265 desde la voz 3
+L 0x726A prepara_efecto_voz
+C 0x7272 hasta la 5
+C 0x7276 en la interrupcion siguiente
+L 0x727D lee_pista  Lee bytes hasta una espera, que vuelve en HL: 0xFE el final, 0xC0 en adelante espera u orden, y lo demas notas
+C 0x7280 0xFE: se acabo
+C 0x7285 los dos bits altos
+C 0x7287 los dos a 1: espera u orden
+C 0x728C son la voz
+C 0x7291 es el efecto?
+C 0x7294 sus voces son la 3, la 4 y la 5
+L 0x7296 lee_pista_voz
+C 0x729B los seis bajos, la nota
+C 0x729D 0x3F: silencio
+C 0x72A1 calla la voz
+L 0x72A6 lee_pista_nota
+C 0x72A6 una octava mas arriba
+C 0x72AC el transporte
+L 0x72B6 lee_pista_sigue
+L 0x72B8 lee_pista_fin
+C 0x72BB era el efecto?
+C 0x72C3 ya no suena
+C 0x72C6 sus tres voces
+L 0x72CB lee_pista_fin_voz
+C 0x72D1 su canal, 0-2
+C 0x72DC lo tenia el efecto?
+C 0x72DF lo suelta
+C 0x72E1 el volumen a cero
+L 0x72E7 lee_pista_fin_otra
+C 0x72EC hasta la voz 5
+C 0x72F0 ningun efecto
+L 0x72F6 lee_pista_fin_musica
+C 0x72FA ya no suena
+L 0x7304 lee_pista_fin_musica_voz
+C 0x730A su canal, 0-2
+C 0x7315 lo tiene un efecto?
+C 0x7318 el volumen a cero
+L 0x731E lee_pista_fin_musica_otra
+C 0x7323 tres voces
+L 0x7328 apaga_canal  El volumen del canal B a cero
+C 0x7329 el registro 8, 9 o 10
+C 0x732C cero
+L 0x7331 calla_todo  Los tres canales libres y las seis voces calladas
+L 0x733D calla_todo_voz
+C 0x7345 seis voces
+L 0x7351 calla_voz  Una nota de silencio: la voz calla; si es del efecto, suelta el canal
+C 0x7354 es el efecto?
+C 0x735E su canal, 0-2
+C 0x7367 lo suelta
+L 0x736B calla_voz_musica
+C 0x7371 su canal, 0-2
+C 0x737C lo tiene un efecto: no lo toca
+L 0x737D calla_canal  La voz marcada como callada y el volumen de su canal a cero
+C 0x738B 0x35 - 0x2D: el registro 8
+C 0x738E el volumen, cero
+L 0x7393 lee_voz  A = la variable HL de la voz de 0xC3F4
+L 0x73A0 pon_voz  La variable HL de la voz de 0xC3F4 = A
+L 0x73AD lee_voz_doble  Lo mismo en una tabla de dos bytes por voz
+C 0x73B2 dos bytes por voz
+L 0x73BB pon_voz_doble
+C 0x73C3 dos bytes por voz
+L 0x73C9 copia_voz  Copia la variable HL de la voz en la DE
+L 0x73D2 orden_pista  Los bytes de 0xC0 a 0xF0 esperan esas unidades (0-48), 0xFF espera las del byte siguiente, y de 0xF1 a 0xFD son ordenes
+C 0x73D3 los seis bits bajos
+C 0x73D5 menor que 0x31: una espera
+C 0x73D9 0x3F: la espera va en el byte siguiente
+L 0x73E2 orden_pista_salta
+C 0x73E2 desde 0
+C 0x73E7 dos bytes por orden
+C 0x73E8 la tabla 0x73F2
+C 0x73F1 a su rutina
+D 0x73F2 0x740C ordenes_pista  Las 13 ordenes, de 0xF1 a 0xFD
+L 0x740C espera_pista  La espera, en HL
+L 0x740F orden_fb  0xFB: nada; vuelve con HL en la propia rutina. Ninguna pista la usa
+L 0x7410 orden_f1  0xF1: el ritmo, en dos bytes
+C 0x7416 es el efecto?
+C 0x7420 cuenta desde ahora
+L 0x7428 orden_f1_musica
+C 0x7431 cuenta desde ahora
+L 0x7437 orden_f1_sigue
+L 0x743A byte_instrumento  El byte siguiente del instrumento
+C 0x743F el siguiente
+L 0x7445 orden_f2  0xF2: el instrumento de una voz (los dos bits altos, la voz)
+C 0x7449 los dos bits altos
+C 0x744B son la voz
+C 0x7450 es el efecto?
+C 0x7453 las voces 3, 4 y 5
+L 0x7455 orden_f2_voz
+C 0x7459 el instrumento de antes, fuera
+C 0x745D cual
+C 0x745F dos bytes por instrumento
+C 0x7463 la tabla 0x7AD5
+L 0x746E instrumento  Las ordenes del instrumento, hasta 0xFF: F0 descenso, F1 vibrato, F2 tremolo, F4 envolvente, F6 deslizamiento y F7 atenuacion; F3 y F5 no hacen nada
+C 0x7471 0xFF: se acabo
+C 0x7476 0xF1: vibrato
+C 0x747B 0xF2: tremolo
+C 0x7480 0xF3
+C 0x7484 0xF4: envolvente
+C 0x7488 0xF5
+C 0x748C 0xF6: deslizamiento
+C 0x7490 0xF7: atenuacion
+C 0x7494 cualquier otra: el descenso, dos bytes
+L 0x74A2 instrumento_desliza
+L 0x74B0 instrumento_atenua
+L 0x74B8 instrumento_f5
+L 0x74C0 instrumento_envolvente  Una de las cuatro envolventes de 0x7AB9: siete bytes
+C 0x74C3 por 7
+C 0x74CC la tabla 0x7AB9
+L 0x74FB instrumento_sigue
+L 0x74FE instrumento_f3
+L 0x7509 instrumento_vibrato  Retraso, tics y pasos
+L 0x751D instrumento_tremolo  Retraso, tics y cuanto
+L 0x7531 pon_de_tabla  La variable HL de la voz del instrumento = (DE), y DE al siguiente
+L 0x7535 pon_de_instrumento  La variable HL de la voz del instrumento = el byte siguiente
+L 0x7538 pon_voz_instrumento  La variable HL de la voz del instrumento = A
+L 0x7545 lee_voz_instrumento  Sin llamar desde nada que se ejecute: la usa 0x75DA
+L 0x7552 borra_instrumento  Sin descenso, envolvente, tremolo, vibrato ni deslizamiento
+C 0x756E y el deslizamiento, con el mismo cero
+L 0x7570 orden_f3  0xF3: el volumen maximo de una voz
+L 0x7575 orden_f4  0xF4: el transporte de una voz, con signo
+L 0x757A orden_f5  0xF5: escribe 0xC421, que nadie lee
+L 0x757F orden_f8  0xF8: escribe 0xC427, que nadie lee
+L 0x7584 orden_f9  0xF9: la desafinacion de una voz
+L 0x7589 orden_fa  0xFA: escribe 0xC433, que nadie lee
+L 0x758E orden_fc  0xFC: la atenuacion de una voz
+L 0x7578 orden_con_voz_1
+L 0x757D orden_con_voz_2
+L 0x7582 orden_con_voz_3
+L 0x7587 orden_con_voz_4
+L 0x758C orden_con_voz_5
+L 0x7591 orden_con_voz  Los dos bits altos, la voz; los seis bajos, el valor con signo
+C 0x7595 los dos bits altos
+C 0x7597 son la voz
+C 0x759D es el efecto?
+C 0x75A0 las voces 3, 4 y 5
+L 0x75A2 orden_con_voz_guarda
+C 0x75A9 los seis bajos
+C 0x75AB negativo?
+C 0x75AF con su signo
+L 0x75B1 orden_con_voz_pone
+L 0x75B5 orden_f6  0xF6: el canal del PSG de una voz: 0x35, 0x36 o 0x37
+C 0x75B9 los dos bits altos
+C 0x75BB son la voz
+C 0x75C0 es el efecto?
+C 0x75C3 las voces 3, 4 y 5
+L 0x75C5 orden_f6_pone
+C 0x75CE los seis bajos, el canal
+L 0x75D1 orden_f7  0xF7: nada
+L 0x75D3 orden_fd  0xFD: la musica volvera a empezar
+L 0x75DA tono_suelto  Sin llamar: una nota con el periodo escrito en la pista. Llama a 0x76CF y vuelve a leer
+C 0x75DD la voz suena
+C 0x75E7 su canal, 0-2
+C 0x75EA el registro del volumen
+C 0x75FA menos la atenuacion
+C 0x7604 el volumen
+C 0x7607 el registro 7
+C 0x7609 tres tonos, sin ruido
+C 0x7615 el periodo, byte bajo
+C 0x7618 menos la desafinacion
+C 0x7621 dos registros por canal
+C 0x7626 y el alto
+L 0x7637 orden_sigue  A por el byte siguiente
+L 0x763A nota  Empieza la nota de 0xC3F5: volumen, periodo y todas las cuentas del instrumento
+C 0x763D es el efecto?
+C 0x7647 su canal, 0-2
+C 0x7650 desde ahora es suyo
+L 0x7654 nota_musica
+C 0x765A su canal, 0-2
+C 0x7665 lo tiene un efecto: la nota no suena
+L 0x7666 nota_suena
+C 0x7666 la voz suena
+C 0x7673 su canal, 0-2
+C 0x7676 el registro del volumen
+C 0x767C la atenuacion
+C 0x7683 el volumen maximo
+C 0x7686 menos la atenuacion
+C 0x768A de 0 a 15
+C 0x7693 el volumen
+C 0x7696 el registro 7
+C 0x7698 tres tonos, sin ruido
+C 0x76A0 dos bytes por nota
+C 0x76A4 los periodos
+C 0x76AE la desafinacion
+C 0x76B3 se resta al periodo
+C 0x76BC dos registros por canal
+C 0x76BE el periodo, byte bajo
+C 0x76CC y el alto
+L 0x76CF nota_cuentas
+C 0x76CF el primer tramo de la envolvente
+C 0x76E2 las cuentas, a su valor
+L 0x770F voces_tic  Un tic de las seis voces: las de la musica solo si su canal no lo tiene un efecto, y las del efecto solo si lo tienen
+L 0x7710 voces_tic_musica
+C 0x771A su canal, 0-2
+C 0x7724 lo tiene un efecto?
+C 0x772D calla?
+C 0x7730 el tremolo
+C 0x7733 el descenso
+C 0x7736 la envolvente
+C 0x7739 el vibrato
+C 0x773C el deslizamiento
+L 0x773F voces_tic_musica_otra
+C 0x7741 tres voces
+L 0x7745 voces_tic_efecto
+C 0x774F su canal, 0-2
+C 0x7759 lo tiene el efecto?
+C 0x7762 calla?
+C 0x7765 el tremolo
+C 0x7768 el descenso
+C 0x776B la envolvente
+C 0x776E el vibrato
+C 0x7771 el deslizamiento
+L 0x7774 voces_tic_efecto_otra
+C 0x7776 hasta la voz 5
+L 0x777B descenso  El volumen baja uno cada tantos tics
+C 0x7781 no hay
+C 0x7789 todavia no
+C 0x779F (se lee y no se usa)
+C 0x77A6 no pasa de cero
+L 0x77AA pon_volumen  El volumen de la voz, y al PSG
+C 0x77B7 su canal, 0-2
+C 0x77B9 el registro del volumen
+C 0x77BD de 0 a 15
+L 0x77C3 envolvente  Cuatro tramos: sube hasta un volumen, cae hasta otro, baja despacio hasta un tercero y se apaga
+C 0x77C9 no hay
+C 0x77D1 todavia no
+C 0x77DC el segundo tramo
+C 0x77E0 el tercero
+C 0x77E4 el cuarto
+C 0x77E9 el primero: sube
+C 0x77FF uno mas
+C 0x7800 ha llegado?
+C 0x780C si: al segundo tramo
+L 0x781A envolvente_pone
+L 0x781C envolvente_cae  Falta el `call lee_voz` que si esta en 0x7860: compara el destino con el destino menos uno, y la caida se hace de golpe
+C 0x782B B = hasta donde
+C 0x782C HL si, pero no se lee: A sigue siendo el destino
+C 0x782F destino menos uno
+C 0x7830 siempre es menor
+C 0x783C al tercer tramo
+C 0x7841 y el volumen, ya en el destino
+L 0x784A envolvente_cae_pone
+L 0x784D envolvente_sosten
+C 0x785C B = hasta donde
+C 0x7863 uno menos
+C 0x7864 ha llegado?
+C 0x7870 al cuarto tramo
+L 0x787E envolvente_sosten_pone
+L 0x7881 envolvente_apaga
+C 0x7890 ya es cero
+C 0x7893 uno menos
+L 0x7894 envolvente_apaga_pone
+L 0x7897 tremolo  El volumen sube y baja una cantidad fija
+C 0x789D no hay
+C 0x78A6 todavia no
+C 0x78B0 que toca?
+C 0x78BF la proxima, sube
+C 0x78D0 baja
+C 0x78D3 sin pasar de cero
+L 0x78D4 tremolo_pone
+L 0x78D7 tremolo_sube
+C 0x78E3 la proxima, baja
+C 0x78F5 sube
+C 0x78F6 sin pasar de 15
+L 0x78FC tremolo_sube_pone
+L 0x78FF vibrato  El periodo baja unos pasos y vuelve a subirlos
+C 0x7905 no hay
+C 0x790E todavia no
+C 0x7918 hacia donde va?
+C 0x7932 un paso mas
+C 0x7936 todos?
+C 0x7939 la proxima, al reves
+L 0x7947 vibrato_baja
+C 0x7955 el periodo, uno menos: mas agudo
+L 0x7958 vibrato_sube
+C 0x796E un paso mas
+C 0x7972 todos?
+C 0x7975 la proxima, al reves
+L 0x7982 vibrato_sube_periodo
+C 0x7990 el periodo, uno mas: mas grave
+L 0x7991 pon_periodo  El periodo BC de la voz, y al PSG
+C 0x79A6 su canal, 0-2
+C 0x79A8 dos registros por canal
+C 0x79AC el byte bajo
+C 0x79AF el siguiente registro
+C 0x79B1 y el alto
+L 0x79B4 desliza  Cada tantos tics suma al periodo una cantidad con signo
+C 0x79BA no hay
+C 0x79C3 todavia no
+C 0x79D9 negativa?
+C 0x79DD con su signo
+L 0x79E1 desliza_positivo
+L 0x79E3 desliza_suma
+C 0x79F4 el periodo nuevo
+D 0x79F9 0x7AB9 periodos  Los periodos del PSG de 96 notas, dos bytes cada una: ocho octavas desde el do de 33 Hz
+D 0x7AB9 0x7AD5 envolventes  Las cuatro envolventes: tics de la subida, hasta donde, tics de la caida, hasta donde, tics del sosten, hasta donde, tics del final
+D 0x7AD5 0x7AE7 instrumentos  Los nueve instrumentos
+D 0x7AE7 0x7B2E instrumentos_datos  Sus ordenes, cada uno hasta 0xFF
+D 0x7B2E 0x7B3E efectos  Los ocho efectos: coger un premio, el tic del tiempo parado, derribar a un enemigo, la tecla de los mensajes, la bomba al caer, la explosion, el disparo y el laser
+D 0x7BE6 0x7BF4 musicas  Las siete musicas: empezar, el nombre, GAME OVER, la pausa, la muerte, la fase y el final de la fase
+F 0x79F9 w12
+F 0x7AB9 7
+B 0x6426 ===== LOS SPRITES =====
+D 0x6426 0x6826 sprites_comunes  Los sprites 0x00-0x7C: la nave, los disparos, los premios, la explosion y los enemigos que salen en mas de una fase
+D 0x6826 0x68E6 sprites_bomba  Los sprites 0xE8-0xFC: la bomba en el aire, cinco tamanos, y la mira
+D 0x68E6 0x6B06 sprites_fase_1  Los sprites 0x80 en adelante de la fase 1: 17 de 32 bytes
+D 0x6B06 0x6D66 sprites_fase_2  Los de la fase 2: 19
+D 0x6D66 0x7046 sprites_fase_3  Los de la fase 3: 23
+D 0x7BB0 0x7BDA efecto_1  Efecto 1: coger un premio
+D 0x7EC8 0x7EDC efecto_2  Efecto 2: el tic del tiempo parado
+D 0x7B7B 0x7B87 efecto_3  Efecto 3: derribar a un enemigo
+D 0x7BDA 0x7BE6 efecto_4  Efecto 4: la tecla de los mensajes
+D 0x7B53 0x7B5B efecto_5  Efecto 5: la bomba al caer
+D 0x7B5B 0x7B65 efecto_6  Efecto 6: la explosion de la bomba
+D 0x7B65 0x7B7B efecto_7  Efecto 7: el disparo
+D 0x7B3E 0x7B53 efecto_8  Efecto 8: el laser
+D 0x7C66 0x7D26 musica_0  Musica 0x80: empezar
+D 0x7D26 0x7DFC musica_1  Musica 0x81: la entrada del nombre
+D 0x7DFC 0x7E55 musica_2  Musica 0x82: GAME OVER
+D 0x7BA1 0x7BB0 musica_3  Musica 0x83: la pausa
+D 0x7B87 0x7BA1 musica_4  Musica 0x84: la nave estalla
+D 0x7BF4 0x7C66 musica_5  Musica 0x85: la fase
+D 0x7E55 0x7EC8 musica_6  Musica 0x86: el final de la fase
+B 0x7EDC ===== EL FONDO Y LAS FASES =====
+D 0x7EDC 0x81DC fondo_patrones  Los patrones de los caracteres 0x80-0xDF, el terreno. 0x5362 copia 256 bytes de mas
+D 0x81DC 0x824C fondo_colores  Sus colores, comprimidos (0x5334)
+D 0x824C 0x9284 mapa_fase_1  La fase 1, fila a fila desde abajo (0x450D)
+D 0x9284 0xA691 mapa_fase_2  La fase 2, fila a fila desde abajo (0x450D)
+D 0xA691 0xB8C7 mapa_fase_3  La fase 3, fila a fila desde abajo (0x450D)
+D 0xB8C7 0xB8CF tierra_dibujos  Donde estan los dibujos de cada tipo de tierra; el 1 y el 3 comparten los suyos
+D 0xB8CF 0xB92F tierra_dibujos_0  Tipo 0: tres dibujos de cuatro caracteres, primero los dos de abajo
+D 0xB92F 0xBA2F tierra_dibujos_1  Tipos 1 y 3: los ocho rumbos de la torreta
+D 0xBA2F 0xBACF tierra_dibujos_2  Tipo 2: cinco dibujos
+D 0xBACF 0xBAEF escombros  Lo que queda de un objetivo destruido
+B 0xBAEF ===== LAS LETRAS Y EL TITULO =====
+D 0xBAEF 0xBC6F letras  Las 48 letras de 8x8: las cifras, seis trozos de marco (0x3A-0x3F), el copyright en la @, de la A a la Z y cinco signos
+D 0xBC6F 0xBC8F nave_pequena  La nave pequena de las vidas, cuatro caracteres
+D 0xBC8F 0xBE2F titulo_patrones  Los caracteres del titulo, del 0x00 al 0x33. 0x4921 copia 32 bytes de mas
+D 0xBE2F 0xBE41 titulo_colores  Sus colores, comprimidos
+D 0xBE41 0xBF41 titulo_sprites  Los ocho sprites del titulo
+D 0xBF41 0xBF61 titulo_fichas  Donde va cada uno: fila, columna, dibujo y color
+D 0xBF61 0xBFCD titulo_mapa  El rotulo XVM, 18 x 6 caracteres
+D 0xBFCD 0xBFDE creditos_1  La primera linea de los creditos, con las letras pequenas del titulo
+D 0xBFDE 0xBFF1 creditos_2  La segunda linea
+D 0xBFF1 0xC000 sobra  15 bytes que nadie lee
+F 0x68E6 32
+F 0x6426 32
+F 0x6826 32
+F 0x6B06 32
+F 0x6D66 32
+F 0xBF61 18
+F 0x5CBB w2
+F 0x4848 4
+F 0x6366 2
+F 0x6376 2
+F 0xBF41 4
+F 0x4F23 8,2,8,2,8,2,8,2,8,2
+F 0x7EDC 8
+F 0xBAEF 8
+F 0xB8CF 32
+F 0xB92F 32
+F 0xBA2F 32
+F 0xBACF 32
+F 0xBC8F 8
+F 0x4D0A w3
+F 0x58CD w4
+F 0x58FC w4
+F 0x73F2 w13
+F 0x7AD5 w9
+F 0x7B2E w8
+F 0x7BE6 w7
+F 0xB8C7 w4
+C 0x4062 LDIRVM
+C 0x406A LDIRVM
+C 0x4094 0xC085: la fila donde se escribe
+C 0x40AB 0xC085: la fila donde se escribe
+C 0x40B7 0xC086: la columna donde se escribe
+C 0x40C1 0xC086: la columna donde se escribe
+C 0x417E 0xC085: la fila donde se escribe
+C 0x4184 0xC084: el color de la letra grande
+C 0x41CE 0xC084: el color de la letra grande
+C 0x4225 0xC085: la fila donde se escribe
+C 0x4231 0xC086: la columna donde se escribe
+C 0x4243 0xC086: la columna donde se escribe
+C 0x4250 0xC086: la columna donde se escribe
+C 0x4256 0xC085: la fila donde se escribe
+C 0x4263 0xC085: la fila donde se escribe
+C 0x4268 0xC086: la columna donde se escribe
+C 0x429B 0xC085: la fila donde se escribe
+C 0x42A0 0xC086: la columna donde se escribe
+C 0x42DF 0xC0C6: copia de la ventana de texto (18 x 8)
+C 0x4300 0xC156: copia de las Y de los 32 sprites
+C 0x4334 0xC085: la fila donde se escribe
+C 0x436A fila 8, columna 2
+C 0x436F 0xC085: la fila donde se escribe
+C 0x4373 0xC0C6: copia de la ventana de texto (18 x 8)
+C 0x4383 0xC085: la fila donde se escribe
+C 0x438D 0xC156: copia de las Y de los 32 sprites
+C 0x43AE 0xC085: la fila donde se escribe
+C 0x43BB 0xC085: la fila donde se escribe
+C 0x43D0 0xC081: la espera del menu
+C 0x43D7 0xC085: la fila donde se escribe
+C 0x43E1 0xC081: la espera del menu
+C 0x43E5 0xC081: la espera del menu
+C 0x4412 0xC085: la fila donde se escribe
+C 0x441D 0xC085: la fila donde se escribe
+C 0x442C 0xC085: la fila donde se escribe
+C 0x4437 0xC085: la fila donde se escribe
+C 0x4446 0xC0C5: que bits del mando solo valen al pulsar
+C 0x444D 0xC0BF: lo ultimo leido de los mandos
+C 0x447A 0xC0BF: lo ultimo leido de los mandos
+C 0x44A5 0xC0C0: lo ultimo del mando 2
+C 0x44E3 0xC0C1: lo ultimo del teclado
+C 0x4503 0xC0C5: que bits del mando solo valen al pulsar
+C 0x4511 0xC091: la fila del mapa que se prepara
+C 0x4515 0xC0BD: la columna de la fila
+C 0x4541 0xC0BD: la columna de la fila
+C 0x4567 0xC0BD: la columna de la fila
+C 0x456C 0xC0BD: la columna de la fila
+C 0x4582 0xC0BD: la columna de la fila
+C 0x4586 0xC0BD: la columna de la fila
+C 0x4589 0xC0BD: la columna de la fila
+C 0x4590 0xC08F: por donde va el mapa de la fase
+C 0x4599 0xC185: 1: el mapa se ha acabado
+C 0x45A4 0xC0A7: la fila anterior
+C 0x45AF 0xC1F7: los 19 objetivos de tierra, 8 bytes cada uno
+C 0x45BD 0xC1F6: (se borra y nadie la lee)
+C 0x45C0 0xC1FB: el primer caracter de cada objetivo de tierra
+C 0x4604 0xC1F5: el color del objetivo de tierra
+C 0x4613 0xC1F5: el color del objetivo de tierra
+C 0x4616 8 bytes
+C 0x4622 0xC1F5: el color del objetivo de tierra
+C 0x4625 8 bytes
+C 0x463A 0xC1F5: el color del objetivo de tierra
+C 0x463D 0xC1F7: los 19 objetivos de tierra, 8 bytes cada uno
+C 0x464F 0xC0BD: la columna de la fila
+C 0x465D 0xC080: el contador de vueltas del juego
+C 0x4663 0xC0BD: la columna de la fila
+C 0x469C 0xC1F5: el color del objetivo de tierra
+C 0x46AE 0xC0BD: la columna de la fila
+C 0x46C6 0xC1D3: 1: la nave esta estallando
+C 0x46CF 0xC1CF: el jugador que juega (0 o 1)
+C 0x46D7 0xC181: el ultimo punto de control del jugador 1
+C 0x46E8 0xC181: el ultimo punto de control del jugador 1
+C 0x46EC 0xC08F: por donde va el mapa de la fase
+C 0x4703 0xC0BD: la columna de la fila
+C 0x4707 0xC0BD: la columna de la fila
+C 0x471A 0xC08E: 1: se monta la pantalla, no salen enemigos
+C 0x4720 0xC28F: los 16 enemigos del aire, 8 bytes cada uno
+C 0x4738 0xC1F4: (se copia a la ficha y nadie la escribe)
+C 0x4754 0xC08E: 1: se monta la pantalla, no salen enemigos
+C 0x475B 0xC1EC: el premio que cae (0: ninguno)
+C 0x475E 0xC1EE: la fila del premio
+C 0x4763 0xC1ED: hacia donde se mece el premio
+C 0x4768 0xC1F1: lo que falta para que el premio cambie de lado
+C 0x476F 0xC08F: por donde va el mapa de la fase
+C 0x4774 0xC08F: por donde va el mapa de la fase
+C 0x477D 0xC179: el ultimo premio cogido; 3 es el tiempo parado
+C 0x4784 0xC0BE: las vueltas que faltan para bajar una fila
+C 0x47A0 0xC091: la fila del mapa que se prepara
+C 0x47AF 0xC091: la fila del mapa que se prepara
+C 0x47C2 0xC08E: 1: se monta la pantalla, no salen enemigos
+C 0x47C8 0xC091: la fila del mapa que se prepara
+C 0x47D7 0xC1F7: los 19 objetivos de tierra, 8 bytes cada uno
+C 0x47FE 0xC1D9: el dibujo de la bomba; desde 5, estalla
+C 0x4805 0xC1D6: la fila de la bomba (0xDC: no hay)
+C 0x480E 0xC1D6: la fila de la bomba (0xDC: no hay)
+C 0x4834 0xC1CA: las cifras de un numero
+C 0x4870 0xC087: cuantas cifras
+C 0x4873 0xC088: donde van las cifras
+C 0x4876 0xC08A: el numero, 16 bits bajos
+C 0x487A 0xC08C: el numero, 16 bits altos
+C 0x4896 0xC08C: el numero, 16 bits altos
+C 0x489F 0xC087: cuantas cifras
+C 0x48A9 0xC088: donde van las cifras
+C 0x48BE 0xC08A: el numero, 16 bits bajos
+C 0x48C5 0xC08C: el numero, 16 bits altos
+C 0x48D1 0xC18C: 1: es la demo
+C 0x48F4 0xC18E: el record, en centenas
+C 0x48FE 0xC18D: 1: ya hay una partida grabada
+C 0x4901 0xC1CF: el jugador que juega (0 o 1)
+C 0x4904 0xC190: fase del jugador 1 (0-2)
+C 0x490B 0xC192: ronda del jugador 1
+C 0x4936 LDIRVM
+C 0x493E LDIRVM
+C 0x4978 0xC085: la fila donde se escribe
+C 0x4989 fila 17, columna 11
+C 0x499B fila 19, columna 8
+C 0x49A8 fila 21, columna 7
+C 0x49B7 0xC0C5: que bits del mando solo valen al pulsar
+C 0x49BD fila 12, columna 12
+C 0x49DC 0xC18C: 1: es la demo
+C 0x49E1 0xC0C5: que bits del mando solo valen al pulsar
+C 0x49F6 0xC18C: 1: es la demo
+C 0x49F9 0xC0C5: que bits del mando solo valen al pulsar
+C 0x49FD 0xC18D: 1: ya hay una partida grabada
+C 0x4A02 0xC188: vidas del jugador 1
+C 0x4A0B 0xC1C6: los puntos del jugador 1, en centenas
+C 0x4A0E 0xC1C8: los puntos del jugador 2, en centenas
+C 0x4A12 0xC1CF: el jugador que juega (0 o 1)
+C 0x4A15 0xC190: fase del jugador 1 (0-2)
+C 0x4A1C 0xC192: ronda del jugador 1
+C 0x4A25 0xC17D: donde se reanuda la fase el jugador 1
+C 0x4A28 0xC17F: donde se reanuda la fase el jugador 2
+C 0x4A2B 0xC181: el ultimo punto de control del jugador 1
+C 0x4A2E 0xC183: el ultimo punto de control del jugador 2
+C 0x4A34 0xC18A: por donde va la grabacion del mando
+C 0x4A71 0xC1D6: la fila de la bomba (0xDC: no hay)
+C 0x4A76 0xC1DE: la velocidad de la nave, en 1/256 de punto por vuelta
+C 0x4A79 0xC1EA: la velocidad de los disparos
+C 0x4A7E 0xC1E0: el alto que alcanza el disparo
+C 0x4A83 0xC0BE: las vueltas que faltan para bajar una fila
+C 0x4A87 0xC1D2: 1: la nave ya ha estallado del todo
+C 0x4A8F 0xC1D1: la ficha del aire que se pinta primero
+C 0x4A92 0xC1EC: el premio que cae (0: ninguno)
+C 0x4A95 0xC1ED: hacia donde se mece el premio
+C 0x4A98 0xC179: el ultimo premio cogido; 3 es el tiempo parado
+C 0x4A9B 0xC1E1: 1: laser
+C 0x4A9E 0xC1D9: el dibujo de la bomba; desde 5, estalla
+C 0x4AA1 0xC17A: 1: en pausa
+C 0x4AA4 0xC080: el contador de vueltas del juego
+C 0x4AA7 0xC1F2: las vueltas que parpadea la nave
+C 0x4AAA 0xC1F0: 1: ya salio el laser en esta vida
+C 0x4AAD 0xC185: 1: el mapa se ha acabado
+C 0x4AB0 0xC186: 1: fase limpia
+C 0x4AB3 0xC1DF: la fraccion de punto de la nave
+C 0x4AB6 0xC1EB: la fraccion de los disparos
+C 0x4ABA 0xC1E8: (se pone a 1 y nadie la lee)
+C 0x4ABD 0xC1DC: lo que dura cada dibujo de la explosion
+C 0x4AC0 0xC1DD: la velocidad que se ensena (1-7)
+C 0x4AC3 0xC1D8: lo que dura cada dibujo de la bomba
+C 0x4AD8 fila 10, columna 8
+C 0x4ADD escribe "PLAYER"
+C 0x4AEF fila 10, columna 17
+C 0x4AF4 escribe "READY"
+C 0x4AFF 0xC1DA: la fila de la nave
+C 0x4B04 0xC1DB: la columna de la nave
+C 0x4B0A fila 13, columna 13
+C 0x4B0F escribe "X"
+C 0x4B15 0xC188: vidas del jugador 1
+C 0x4B1E 0xC1CA: las cifras de un numero
+C 0x4B36 0xC0C5: que bits del mando solo valen al pulsar
+C 0x4B3E 0xC1DA: la fila de la nave
+C 0x4B43 0xC1DB: la columna de la nave
+C 0x4B4F 0xC17D: donde se reanuda la fase el jugador 1
+C 0x4B5C 0xC18C: 1: es la demo
+C 0x4B6B 0xC17A: 1: en pausa
+C 0x4B77 0xC17A: 1: en pausa
+C 0x4B81 fila 9, columna 24
+C 0x4B97 fila 9, columna 24
+C 0x4BAD fila 9, columna 4
+C 0x4BB2 escribe "_INFOMATION_"
+C 0x4BC2 fila 11, columna 5
+C 0x4BC7 escribe "^SPEED"
+C 0x4BD3 0xC1DD: la velocidad que se ensena (1-7)
+C 0x4BD9 0xC1CA: las cifras de un numero
+C 0x4BE1 fila 13, columna 5
+C 0x4BE6 escribe "^BEAM"
+C 0x4BF2 0xC1E1: 1: laser
+C 0x4C14 0xC17C: el mando de esta vuelta
+C 0x4C2E 0xC17C: el mando de esta vuelta
+C 0x4C34 0xC185: 1: el mapa se ha acabado
+C 0x4C54 0xC186: 1: fase limpia
+C 0x4C66 0xC187: la espera de la fase limpia
+C 0x4C6A 0xC186: 1: fase limpia
+C 0x4C6D 0xC186: 1: fase limpia
+C 0x4C7C 0xC1D2: 1: la nave ya ha estallado del todo
+C 0x4C9B 0xC188: vidas del jugador 1
+C 0x4CA8 0xC1D0: 1: dos jugadores
+C 0x4CAE 0xC189: vidas del jugador 2
+C 0x4CBF 0xC188: vidas del jugador 1
+C 0x4CD4 0xC1CF: el jugador que juega (0 o 1)
+C 0x4CDC 0xC185: 1: el mapa se ha acabado
+C 0x4CEE 0xC1CF: el jugador que juega (0 o 1)
+C 0x4D11 0xC185: 1: el mapa se ha acabado
+C 0x4D14 0xC186: 1: fase limpia
+C 0x4D1D fila 9, columna 4
+C 0x4D91 0xC1CF: el jugador que juega (0 o 1)
+C 0x4D97 0xC17D: donde se reanuda la fase el jugador 1
+C 0x4DF6 0xC1CF: el jugador que juega (0 o 1)
+C 0x4DFC 0xC17D: donde se reanuda la fase el jugador 1
+C 0x4E5E 0xC1CF: el jugador que juega (0 o 1)
+C 0x4E64 0xC17D: donde se reanuda la fase el jugador 1
+C 0x4E85 0xC192: ronda del jugador 1
+C 0x4E8E fila 12, columna 23
+C 0x4E93 escribe "ROUND"
+C 0x4E9D 0xC1CF: el jugador que juega (0 o 1)
+C 0x4EA3 0xC192: ronda del jugador 1
+C 0x4EAA 0xC1CA: las cifras de un numero
+C 0x4EB2 fila 14, columna 23
+C 0x4EB7 escribe "STAGE"
+C 0x4EC3 0xC190: fase del jugador 1 (0-2)
+C 0x4ECD 0xC1F7: los 19 objetivos de tierra, 8 bytes cada uno
+C 0x4EE3 0xC28F: los 16 enemigos del aire, 8 bytes cada uno
+C 0x4EFB 0xC179: el ultimo premio cogido; 3 es el tiempo parado
+C 0x4F02 0xC177: lo que falta para el siguiente tic del tiempo parado
+C 0x4F10 0xC178: los tics del tiempo parado
+C 0x4F55 0xC18C: 1: es la demo
+C 0x4F66 fila 13, columna 11
+C 0x4F6B escribe "GAME OVER"
+C 0x4F7C 0xC1CF: el jugador que juega (0 o 1)
+C 0x4F82 0xC1C6: los puntos del jugador 1, en centenas
+C 0x4F89 0xC19C: los puntos del 1.o
+C 0x4FA8 0xC17B: el puesto en los cinco mejores (5 el primero, 0 ninguno)
+C 0x4FC0 0xC1BB: el final del 4.o
+C 0x4FC3 0xC1C5: el final del 5.o
+C 0x4FE3 "INPUT YOUR NAME" en letra grande
+C 0x4FFA "SCORE" en letra grande
+C 0x5007 "NAME" en letra grande
+C 0x5037 0xC083: el parpadeo de la letra que se elige
+C 0x503B 0xC0C5: que bits del mando solo valen al pulsar
+C 0x5043 0xC083: el parpadeo de la letra que se elige
+C 0x5047 0xC083: el parpadeo de la letra que se elige
+C 0x5053 0xC084: el color de la letra grande
+C 0x5057 0xC085: la fila donde se escribe
+C 0x5070 0xC084: el color de la letra grande
+C 0x5074 0xC085: la fila donde se escribe
+C 0x50C5 0xC17B: el puesto en los cinco mejores (5 el primero, 0 ninguno)
+C 0x50D1 "SCORE" en letra grande
+C 0x50DE "NAME" en letra grande
+C 0x50F0 0xC17B: el puesto en los cinco mejores (5 el primero, 0 ninguno)
+C 0x50F7 "1ST" en letra grande
+C 0x5102 fila 11, columna 9
+C 0x510A fila 11, columna 20
+C 0x510F 0xC194: los cinco mejores: 8 letras y 2 bytes de puntos
+C 0x5117 fila 11, columna 4
+C 0x511C escribe "1ST"
+C 0x5123 fila 11, columna 9
+C 0x512B fila 11, columna 20
+C 0x5130 0xC194: los cinco mejores: 8 letras y 2 bytes de puntos
+C 0x5138 0xC1A6: los puntos del 2.o
+C 0x513E 0xC17B: el puesto en los cinco mejores (5 el primero, 0 ninguno)
+C 0x5145 "2ND" en letra grande
+C 0x5150 fila 13, columna 9
+C 0x5158 fila 13, columna 20
+C 0x515D 0xC19E: el nombre del 2.o
+C 0x5165 fila 13, columna 4
+C 0x516A escribe "2ND"
+C 0x5171 fila 13, columna 9
+C 0x5179 fila 13, columna 20
+C 0x517E 0xC19E: el nombre del 2.o
+C 0x5186 0xC1B0: los puntos del 3.o
+C 0x518C 0xC17B: el puesto en los cinco mejores (5 el primero, 0 ninguno)
+C 0x5193 "3RD" en letra grande
+C 0x519E fila 15, columna 9
+C 0x51A6 fila 15, columna 20
+C 0x51AB 0xC1A8: el nombre del 3.o
+C 0x51B3 fila 15, columna 4
+C 0x51B8 escribe "3RD"
+C 0x51BF fila 15, columna 9
+C 0x51C7 fila 15, columna 20
+C 0x51CC 0xC1A8: el nombre del 3.o
+C 0x51D4 0xC1BA: los puntos del 4.o
+C 0x51DA 0xC17B: el puesto en los cinco mejores (5 el primero, 0 ninguno)
+C 0x51E1 "4TH" en letra grande
+C 0x51EC fila 17, columna 9
+C 0x51F4 fila 17, columna 20
+C 0x51F9 0xC1B2: el nombre del 4.o
+C 0x5201 fila 17, columna 4
+C 0x5206 escribe "4TH"
+C 0x520D fila 17, columna 9
+C 0x5215 fila 17, columna 20
+C 0x521A 0xC1B2: el nombre del 4.o
+C 0x5222 0xC1C4: los puntos del 5.o
+C 0x5228 0xC17B: el puesto en los cinco mejores (5 el primero, 0 ninguno)
+C 0x522F "5TH" en letra grande
+C 0x523A fila 19, columna 9
+C 0x5242 fila 19, columna 20
+C 0x5247 0xC1BC: el nombre del 5.o
+C 0x524D fila 19, columna 4
+C 0x5252 escribe "5TH"
+C 0x5259 fila 19, columna 9
+C 0x5261 fila 19, columna 20
+C 0x5266 0xC1BC: el nombre del 5.o
+C 0x5270 0xC0C5: que bits del mando solo valen al pulsar
+C 0x5281 0xC1CF: el jugador que juega (0 o 1)
+C 0x52B3 0xC18C: 1: es la demo
+C 0x52B9 0xC1CF: el jugador que juega (0 o 1)
+C 0x52BF 0xC1C8: los puntos del jugador 2, en centenas
+C 0x52C4 0xC1C8: los puntos del jugador 2, en centenas
+C 0x52CE 0xC1C6: los puntos del jugador 1, en centenas
+C 0x52D3 0xC1C6: los puntos del jugador 1, en centenas
+C 0x52DB 0xC18E: el record, en centenas
+C 0x52EC fila 1, columna 24
+C 0x52F1 0xC18E: el record, en centenas
+C 0x52F6 fila 4, columna 24
+C 0x52FB 0xC1C6: los puntos del jugador 1, en centenas
+C 0x5300 fila 7, columna 24
+C 0x5305 0xC1C8: los puntos del jugador 2, en centenas
+C 0x530B 0xC1CA: las cifras de un numero
+C 0x531A 0xC1CA: las cifras de un numero
+C 0x5377 LDIRVM
+C 0x537F LDIRVM
+C 0x53A1 0xC17D: donde se reanuda la fase el jugador 1
+C 0x53A9 0xC08F: por donde va el mapa de la fase
+C 0x53AE 0xC08E: 1: se monta la pantalla, no salen enemigos
+C 0x53B1 fila 23, columna 0
+C 0x53B6 0xC085: la fila donde se escribe
+C 0x53C0 0xC091: la fila del mapa que se prepara
+C 0x53CD 0xC085: la fila donde se escribe
+C 0x53D3 fila 0, columna 23
+C 0x53E7 fila 3, columna 23
+C 0x53F6 fila 6, columna 23
+C 0x540B 0xC18C: 1: es la demo
+C 0x5427 0xC188: vidas del jugador 1
+C 0x544D 0xC085: la fila donde se escribe
+C 0x545A 0xC085: la fila donde se escribe
+C 0x5466 0xC085: la fila donde se escribe
+C 0x546A 0xC188: vidas del jugador 1
+C 0x5473 0xC1EC: el premio que cae (0: ninguno)
+C 0x547D 0xC1EC: el premio que cae (0: ninguno)
+C 0x5480 0xC179: el ultimo premio cogido; 3 es el tiempo parado
+C 0x5485 0xC1EE: la fila del premio
+C 0x5490 0xC1ED: hacia donde se mece el premio
+C 0x549D 0xC1ED: hacia donde se mece el premio
+C 0x54A4 0xC1ED: hacia donde se mece el premio
+C 0x54A9 0xC1F1: lo que falta para que el premio cambie de lado
+C 0x54B7 0xC1ED: hacia donde se mece el premio
+C 0x54BC 0xC1ED: hacia donde se mece el premio
+C 0x54BF 0xC1ED: hacia donde se mece el premio
+C 0x54C2 0xC1EF: la columna del premio
+C 0x54CE 0xC1EE: la fila del premio
+C 0x54D4 0xC1EF: la columna del premio
+C 0x54F2 0xC1F3: el color del parpadeo
+C 0x54F7 0xC1F2: las vueltas que parpadea la nave
+C 0x54FA 0xC179: el ultimo premio cogido; 3 es el tiempo parado
+C 0x5503 0xC177: lo que falta para el siguiente tic del tiempo parado
+C 0x5507 0xC178: los tics del tiempo parado
+C 0x5510 0xC1DE: la velocidad de la nave, en 1/256 de punto por vuelta
+C 0x5517 0xC1DD: la velocidad que se ensena (1-7)
+C 0x5523 0xC1E0: el alto que alcanza el disparo
+C 0x5528 0xC1E1: 1: laser
+C 0x552B 0xC1F0: 1: ya salio el laser en esta vida
+C 0x5530 0xC1EA: la velocidad de los disparos
+C 0x5542 0xC1EC: el premio que cae (0: ninguno)
+C 0x5545 0xC1ED: hacia donde se mece el premio
+C 0x5554 0xC1D3: 1: la nave esta estallando
+C 0x555A 0xC1DB: la columna de la nave
+C 0x555D 0xC1EF: la columna del premio
+C 0x5569 0xC1DA: la fila de la nave
+C 0x556C 0xC1EE: la fila del premio
+C 0x557C 0xC1D3: 1: la nave esta estallando
+C 0x5589 0xC1DA: la fila de la nave
+C 0x5599 0xC1DB: la columna de la nave
+C 0x55AC SETWRT
+C 0x55B5 0xC17C: el mando de esta vuelta
+C 0x55BD 0xC1D6: la fila de la bomba (0xDC: no hay)
+C 0x55C3 0xC1D9: el dibujo de la bomba; desde 5, estalla
+C 0x55D1 0xC1D6: la fila de la bomba (0xDC: no hay)
+C 0x55ED 0xC1D6: la fila de la bomba (0xDC: no hay)
+C 0x5610 0xC1D9: el dibujo de la bomba; desde 5, estalla
+C 0x5615 0xC1D3: 1: la nave esta estallando
+C 0x561B 0xC1D6: la fila de la bomba (0xDC: no hay)
+C 0x5622 0xC1DA: la fila de la nave
+C 0x5627 0xC1D6: la fila de la bomba (0xDC: no hay)
+C 0x562A 0xC1DB: la columna de la nave
+C 0x562D 0xC1D7: la columna de la bomba
+C 0x5631 0xC1D9: el dibujo de la bomba; desde 5, estalla
+C 0x5643 0xC1D6: la fila de la bomba (0xDC: no hay)
+C 0x5649 0xC1D8: lo que dura cada dibujo de la bomba
+C 0x5657 0xC1D9: el dibujo de la bomba; desde 5, estalla
+C 0x5660 0xC1D6: la fila de la bomba (0xDC: no hay)
+C 0x5666 SETWRT
+C 0x566A 0xC1D6: la fila de la bomba (0xDC: no hay)
+C 0x5670 0xC1D7: la columna de la bomba
+C 0x5676 0xC1D9: el dibujo de la bomba; desde 5, estalla
+C 0x5687 0xC1D9: el dibujo de la bomba; desde 5, estalla
+C 0x568F 0xC17C: el mando de esta vuelta
+C 0x569E 0xC1E2: los tres disparos: fila y columna
+C 0x56AD 0xC1E1: 1: laser
+C 0x56C8 0xC1EB: la fraccion de los disparos
+C 0x56CB 0xC1EA: la velocidad de los disparos
+C 0x56D3 0xC1E2: los tres disparos: fila y columna
+C 0x56F2 0xC1D3: 1: la nave esta estallando
+C 0x56F8 0xC1E2: los tres disparos: fila y columna
+C 0x5702 0xC1DA: la fila de la nave
+C 0x5707 0xC1DB: la columna de la nave
+C 0x570C 0xC1EB: la fraccion de los disparos
+C 0x570F 0xC1E1: 1: laser
+C 0x5723 0xC1F7: los 19 objetivos de tierra, 8 bytes cada uno
+C 0x572F 8 bytes
+C 0x5738 0xC30F: la ficha que se trabaja: el tipo
+C 0x573B 8 bytes
+C 0x576D 0xC1F5: el color del objetivo de tierra
+C 0x57A2 0xC30F: la ficha que se trabaja: el tipo
+C 0x57BE 0xC314: ficha: el color; en tierra, si hay que redibujar
+C 0x57C9 0xC315: ficha: la cuenta
+C 0x57CE 0xC314: ficha: el color; en tierra, si hay que redibujar
+C 0x57D2 0xC316: ficha: el paso
+C 0x57D6 0xC316: ficha: el paso
+C 0x57F2 0xC179: el ultimo premio cogido; 3 es el tiempo parado
+C 0x57F9 0xC30F: la ficha que se trabaja: el tipo
+C 0x5818 0xC310: ficha: el estado
+C 0x581F 0xC179: el ultimo premio cogido; 3 es el tiempo parado
+C 0x5825 0xC1EC: el premio que cae (0: ninguno)
+C 0x5841 0xC185: 1: el mapa se ha acabado
+C 0x5858 0xC1F0: 1: ya salio el laser en esta vida
+C 0x5866 0xC1DE: la velocidad de la nave, en 1/256 de punto por vuelta
+C 0x5870 0xC1EC: el premio que cae (0: ninguno)
+C 0x5877 0xC1EE: la fila del premio
+C 0x587C 0xC1ED: hacia donde se mece el premio
+C 0x5881 0xC1F1: lo que falta para que el premio cambie de lado
+C 0x5887 0xC1F5: el color del objetivo de tierra
+C 0x588A 0xC313: ficha: el dibujo
+C 0x5896 8 bytes
+C 0x58A0 0xC30F: la ficha que se trabaja: el tipo
+C 0x58A4 0xC1D9: el dibujo de la bomba; desde 5, estalla
+C 0x58AB 0xC1D6: la fila de la bomba (0xDC: no hay)
+C 0x58AE 0xC311: ficha: la fila
+C 0x58BA 0xC1D7: la columna de la bomba
+C 0x58BD 0xC312: ficha: la columna
+C 0x5904 0xC310: ficha: el estado
+C 0x590D 0xC311: ficha: la fila
+C 0x5918 0xC310: ficha: el estado
+C 0x591B 0xC080: el contador de vueltas del juego
+C 0x5922 0xC310: ficha: el estado
+C 0x592D 0xC311: ficha: la fila
+C 0x5939 0xC312: ficha: la columna
+C 0x5952 0xC1DB: la columna de la nave
+C 0x5967 0xC1DA: la fila de la nave
+C 0x59A2 0xC310: ficha: el estado
+C 0x59B2 0xC310: ficha: el estado
+C 0x59BE 0xC28F: los 16 enemigos del aire, 8 bytes cada uno
+C 0x59D3 0xC30F: la ficha que se trabaja: el tipo
+C 0x59D6 8 bytes
+C 0x5A22 0xC1D1: la ficha del aire que se pinta primero
+C 0x5A2F 0xC30F: la ficha que se trabaja: el tipo
+C 0x5A39 0xC30F: la ficha que se trabaja: el tipo
+C 0x5A5A 0xC312: ficha: la columna
+C 0x5A61 0xC311: ficha: la fila
+C 0x5A6C 0xC310: ficha: el estado
+C 0x5A8E 0xC315: ficha: la cuenta
+C 0x5A92 0xC310: ficha: el estado
+C 0x5A9C 0xC314: ficha: el color; en tierra, si hay que redibujar
+C 0x5A9F 0xC310: ficha: el estado
+C 0x5AA7 0xC313: ficha: el dibujo
+C 0x5AB5 0xC30F: la ficha que se trabaja: el tipo
+C 0x5AB9 0xC315: ficha: la cuenta
+C 0x5AC0 0xC315: ficha: la cuenta
+C 0x5AC4 0xC315: ficha: la cuenta
+C 0x5AD9 0xC310: ficha: el estado
+C 0x5AE1 0xC310: ficha: el estado
+C 0x5AE8 0xC313: ficha: el dibujo
+C 0x5AED 0xC314: ficha: el color; en tierra, si hay que redibujar
+C 0x5AF3 0xC1E2: los tres disparos: fila y columna
+C 0x5AF6 0xC1E0: el alto que alcanza el disparo
+C 0x5AFD 0xC311: ficha: la fila
+C 0x5B09 0xC312: ficha: la columna
+C 0x5B16 0xC1E1: 1: laser
+C 0x5B2A 0xC1D3: 1: la nave esta estallando
+C 0x5B30 0xC1DA: la fila de la nave
+C 0x5B33 0xC311: ficha: la fila
+C 0x5B40 0xC312: ficha: la columna
+C 0x5B4E 0xC1D5: el dibujo de la explosion de la nave
+C 0x5B55 0xC310: ficha: el estado
+C 0x5B59 0xC1D3: 1: la nave esta estallando
+C 0x5B5C 0xC1DC: lo que dura cada dibujo de la explosion
+C 0x5B65 0xC1DF: la fraccion de punto de la nave
+C 0x5B68 0xC1DE: la velocidad de la nave, en 1/256 de punto por vuelta
+C 0x5B6C 0xC1DF: la fraccion de punto de la nave
+C 0x5B71 0xC17C: el mando de esta vuelta
+C 0x5B88 0xC1D3: 1: la nave esta estallando
+C 0x5B8F 0xC1F2: las vueltas que parpadea la nave
+C 0x5B9C 0xC1DA: la fila de la nave
+C 0x5BA2 0xC1DB: la columna de la nave
+C 0x5BB1 0xC1DA: la fila de la nave
+C 0x5BB7 0xC1DB: la columna de la nave
+C 0x5BC8 0xC1F2: las vueltas que parpadea la nave
+C 0x5BD2 0xC1DA: la fila de la nave
+C 0x5BD8 0xC1DB: la columna de la nave
+C 0x5BE7 0xC1DA: la fila de la nave
+C 0x5BED 0xC1DB: la columna de la nave
+C 0x5BF8 0xC1F3: el color del parpadeo
+C 0x5BFF 0xC1F3: el color del parpadeo
+C 0x5C0C 0xC1F3: el color del parpadeo
+C 0x5C10 0xC1DC: lo que dura cada dibujo de la explosion
+C 0x5C1E 0xC1D5: el dibujo de la explosion de la nave
+C 0x5C28 0xC1D2: 1: la nave ya ha estallado del todo
+C 0x5C2C 0xC1D5: el dibujo de la explosion de la nave
+C 0x5C35 0xC1DA: la fila de la nave
+C 0x5C44 0xC1DA: la fila de la nave
+C 0x5C4A 0xC1DB: la columna de la nave
+C 0x5C60 0xC1DB: la columna de la nave
+C 0x5C6C 0xC1DA: la fila de la nave
+C 0x5C78 0xC1DB: la columna de la nave
+C 0x5C85 0xC1DA: la fila de la nave
+C 0x5C91 0xC18A: por donde va la grabacion del mando
+C 0x5CA1 0xC18A: por donde va la grabacion del mando
+C 0x5CA7 0xC18A: por donde va la grabacion del mando
+C 0x5CB6 0xC18A: por donde va la grabacion del mando
+C 0x5DE3 0xC311: ficha: la fila
+C 0x5DF2 0xC316: ficha: el paso
+C 0x5DF8 0xC1DA: la fila de la nave
+C 0x5DFB 0xC311: ficha: la fila
+C 0x5E03 0xC1DB: la columna de la nave
+C 0x5E06 0xC312: ficha: la columna
+C 0x5E0F 0xC310: ficha: el estado
+C 0x5E16 0xC316: ficha: el paso
+C 0x5E19 0xC310: ficha: el estado
+C 0x5E1F 0xC311: ficha: la fila
+C 0x5E25 0xC316: ficha: el paso
+C 0x5E28 0xC312: ficha: la columna
+C 0x5E36 0xC310: ficha: el estado
+C 0x5E44 0xC316: ficha: el paso
+C 0x5E49 0xC310: ficha: el estado
+C 0x5E4C 0xC316: ficha: el paso
+C 0x5E4F 0xC312: ficha: la columna
+C 0x5E56 0xC311: ficha: la fila
+C 0x5E60 0xC1DB: la columna de la nave
+C 0x5E63 0xC312: ficha: la columna
+C 0x5E6D 0xC316: ficha: el paso
+C 0x5E72 0xC315: ficha: la cuenta
+C 0x5E75 0xC310: ficha: el estado
+C 0x5E7C 0xC1DA: la fila de la nave
+C 0x5E7F 0xC311: ficha: la fila
+C 0x5E89 0xC311: ficha: la fila
+C 0x5E94 0xC310: ficha: el estado
+C 0x5E9D 0xC310: ficha: el estado
+C 0x5EA0 0xC316: ficha: el paso
+C 0x5EA3 0xC312: ficha: la columna
+C 0x5EAA 0xC310: ficha: el estado
+C 0x5EB0 0xC311: ficha: la fila
+C 0x5EB3 0xC1DA: la fila de la nave
+C 0x5EBD 0xC310: ficha: el estado
+C 0x5EC0 0xC310: ficha: el estado
+C 0x5EC6 0xC311: ficha: la fila
+C 0x5ECB 0xC1DA: la fila de la nave
+C 0x5ECE 0xC311: ficha: la fila
+C 0x5EDC 0xC311: ficha: la fila
+C 0x5EEA 0xC310: ficha: el estado
+C 0x5EF0 0xC311: ficha: la fila
+C 0x5EF3 0xC1DA: la fila de la nave
+C 0x5EFD 0xC310: ficha: el estado
+C 0x5F00 0xC311: ficha: la fila
+C 0x5F03 0xC310: ficha: el estado
+C 0x5F0E 0xC310: ficha: el estado
+C 0x5F14 0xC1DA: la fila de la nave
+C 0x5F17 0xC311: ficha: la fila
+C 0x5F20 0xC316: ficha: el paso
+C 0x5F25 0xC1DB: la columna de la nave
+C 0x5F28 0xC312: ficha: la columna
+C 0x5F32 0xC316: ficha: el paso
+C 0x5F37 0xC310: ficha: el estado
+C 0x5F3D 0xC311: ficha: la fila
+C 0x5F41 0xC316: ficha: el paso
+C 0x5F44 0xC312: ficha: la columna
+C 0x5F4A 0xC310: ficha: el estado
+C 0x5F52 0xC310: ficha: el estado
+C 0x5F57 0xC315: ficha: la cuenta
+C 0x5F60 0xC316: ficha: el paso
+C 0x5F6B 0xC310: ficha: el estado
+C 0x5F71 0xC315: ficha: la cuenta
+C 0x5F7A 0xC316: ficha: el paso
+C 0x5F96 0xC310: ficha: el estado
+C 0x5F9F 0xC310: ficha: el estado
+C 0x5FA7 0xC311: ficha: la fila
+C 0x5FBD 0xC310: ficha: el estado
+C 0x5FC6 0xC310: ficha: el estado
+C 0x5FC9 0xC1DA: la fila de la nave
+C 0x5FCC 0xC311: ficha: la fila
+C 0x5FD6 0xC311: ficha: la fila
+C 0x5FEC 0xC310: ficha: el estado
+C 0x5FF5 0xC310: ficha: el estado
+C 0x5FF8 0xC315: ficha: la cuenta
+C 0x6014 0xC1DA: la fila de la nave
+C 0x6017 0xC311: ficha: la fila
+C 0x6021 0xC315: ficha: la cuenta
+C 0x6024 0xC311: ficha: la fila
+C 0x602B 0xC311: ficha: la fila
+C 0x603C 0xC311: ficha: la fila
+C 0x6049 0xC311: ficha: la fila
+C 0x6058 0xC310: ficha: el estado
+C 0x605F 0xC316: ficha: el paso
+C 0x6064 0xC315: ficha: la cuenta
+C 0x6067 0xC315: ficha: la cuenta
+C 0x6072 0xC316: ficha: el paso
+C 0x6076 0xC315: ficha: la cuenta
+C 0x6083 0xC310: ficha: el estado
+C 0x6086 0xC316: ficha: el paso
+C 0x6090 0xC310: ficha: el estado
+C 0x60A2 0xC310: ficha: el estado
+C 0x60AB 0xC310: ficha: el estado
+C 0x60AE 0xC311: ficha: la fila
+C 0x60CE 0xC310: ficha: el estado
+C 0x60D7 0xC310: ficha: el estado
+C 0x60DA 0xC315: ficha: la cuenta
+C 0x60EB 0xC310: ficha: el estado
+C 0x60F4 0xC310: ficha: el estado
+C 0x60F7 0xC315: ficha: la cuenta
+C 0x6108 0xC310: ficha: el estado
+C 0x6111 0xC310: ficha: el estado
+C 0x611A 0xC311: ficha: la fila
+C 0x6125 0xC315: ficha: la cuenta
+C 0x612C 0xC311: ficha: la fila
+C 0x6134 0xC310: ficha: el estado
+C 0x613A 0xC1DA: la fila de la nave
+C 0x613D 0xC311: ficha: la fila
+C 0x614E 0xC315: ficha: la cuenta
+C 0x6158 0xC310: ficha: el estado
+C 0x6161 0xC310: ficha: el estado
+C 0x6166 0xC311: ficha: la fila
+C 0x6177 0xC311: ficha: la fila
+C 0x6186 0xC315: ficha: la cuenta
+C 0x618F 0xC310: ficha: el estado
+C 0x6195 0xC311: ficha: la fila
+C 0x6198 0xC1DA: la fila de la nave
+C 0x61A2 0xC310: ficha: el estado
+C 0x61A7 0xC311: ficha: la fila
+C 0x61B2 0xC311: ficha: la fila
+C 0x61B5 0xC310: ficha: el estado
+C 0x61C5 0xC1DB: la columna de la nave
+C 0x61C8 0xC312: ficha: la columna
+C 0x61D2 0xC316: ficha: el paso
+C 0x61D7 0xC315: ficha: la cuenta
+C 0x61DA 0xC310: ficha: el estado
+C 0x61E1 0xC1DA: la fila de la nave
+C 0x61E4 0xC311: ficha: la fila
+C 0x61EE 0xC311: ficha: la fila
+C 0x61F9 0xC310: ficha: el estado
+C 0x6202 0xC310: ficha: el estado
+C 0x6205 0xC316: ficha: el paso
+C 0x6208 0xC312: ficha: la columna
+C 0x6215 0xC1DB: la columna de la nave
+C 0x6218 0xC312: ficha: la columna
+C 0x6222 0xC316: ficha: el paso
+C 0x6227 0xC315: ficha: la cuenta
+C 0x622A 0xC310: ficha: el estado
+C 0x6231 0xC1DA: la fila de la nave
+C 0x6234 0xC311: ficha: la fila
+C 0x623E 0xC311: ficha: la fila
+C 0x6249 0xC310: ficha: el estado
+C 0x6252 0xC310: ficha: el estado
+C 0x6255 0xC316: ficha: el paso
+C 0x6258 0xC312: ficha: la columna
+C 0x6260 0xC310: ficha: el estado
+C 0x626A 0xC316: ficha: el paso
+C 0x626F 0xC310: ficha: el estado
+C 0x6279 0xC311: ficha: la fila
+C 0x627F 0xC310: ficha: el estado
+C 0x6288 0xC310: ficha: el estado
+C 0x628B 0xC311: ficha: la fila
+C 0x6291 0xC310: ficha: el estado
+C 0x6298 0xC316: ficha: el paso
+C 0x629E 0xC1DB: la columna de la nave
+C 0x62A1 0xC312: ficha: la columna
+C 0x62AB 0xC316: ficha: el paso
+C 0x62B0 0xC315: ficha: la cuenta
+C 0x62B8 0xC310: ficha: el estado
+C 0x62BC 0xC310: ficha: el estado
+C 0x62C1 0xC315: ficha: la cuenta
+C 0x62C4 0xC311: ficha: la fila
+C 0x62CE 0xC316: ficha: el paso
+C 0x62D1 0xC312: ficha: la columna
+C 0x62D6 0xC311: ficha: la fila
+C 0x62D9 0xC315: ficha: la cuenta
+C 0x62DD 0xC315: ficha: la cuenta
+C 0x62EB 0xC310: ficha: el estado
+C 0x62EF 0xC310: ficha: el estado
+C 0x62F4 0xC315: ficha: la cuenta
+C 0x6301 0xC316: ficha: el paso
+C 0x6306 0xC316: ficha: el paso
+C 0x630F 0xC316: ficha: el paso
+C 0x6312 0xC312: ficha: la columna
+C 0x6329 0xC316: ficha: el paso
+C 0x6330 0xC310: ficha: el estado
+C 0x6345 0xC315: ficha: la cuenta
+C 0x6348 0xC310: ficha: el estado
+C 0x6352 0xC315: ficha: la cuenta
+C 0x6357 0xC310: ficha: el estado
+C 0x635D 0xC315: ficha: la cuenta
+C 0x6362 0xC310: ficha: el estado
+C 0x6386 0xC310: ficha: el estado
+C 0x6399 0xC310: ficha: el estado
+C 0x63A1 0xC315: ficha: la cuenta
+C 0x63B0 0xC310: ficha: el estado
+C 0x63B6 0xC310: ficha: el estado
+C 0x63C7 0xC315: ficha: la cuenta
+C 0x63CA 0xC310: ficha: el estado
+C 0x63D4 0xC310: ficha: el estado
+C 0x63D8 0xC310: ficha: el estado
+C 0x63E5 0xC310: ficha: el estado
+C 0x63F3 0xC310: ficha: el estado
+C 0x63F6 0xC1DB: la columna de la nave
+C 0x6405 0xC316: ficha: el paso
+C 0x6409 0xC310: ficha: el estado
+C 0x6413 0xC310: ficha: el estado
+C 0x6416 0xC311: ficha: la fila
+C 0x641A 0xC311: ficha: la fila
+C 0x6420 0xC312: ficha: la columna
+C 0x7047 0xC319: 1: suena una musica
+C 0x707E 0xC317: el efecto que suena (0xFF: ninguno)
+C 0x70D9 0xC318: lo que se pide al sonido en la interrupcion
+C 0x70F3 0xC317: el efecto que suena (0xFF: ninguno)
+C 0x7109 0xC3EE: por donde va el efecto
+C 0x710D 0xC3DE: que suena: bit 0 un efecto, bit 1 una musica
+C 0x712A 0xC3EC: por donde va la musica
+C 0x712E 0xC3F0: el principio de la musica
+C 0x7132 0xC3DE: que suena: bit 0 un efecto, bit 1 una musica
+C 0x713D 0xC3DD: 1: la musica vuelve a empezar
+C 0x7141 0xC319: 1: suena una musica
+C 0x7145 0xC319: 1: suena una musica
+C 0x714B 0xC3DD: 1: la musica vuelve a empezar
+C 0x7154 0xC3EC: por donde va la musica
+C 0x7157 0xC3DE: que suena: bit 0 un efecto, bit 1 una musica
+C 0x7160 0xC319: 1: suena una musica
+C 0x7166 0xC3DE: que suena: bit 0 un efecto, bit 1 una musica
+C 0x7170 0xC3DF: 0 la musica, 1 el efecto
+C 0x717E 0xC3DF: 0 la musica, 1 el efecto
+C 0x7189 0xC319: 1: suena una musica
+C 0x718E 0xC3E2: lo que falta para el siguiente byte de la musica
+C 0x7191 0xC3E6: el ritmo de la musica
+C 0x7198 0xC3E2: lo que falta para el siguiente byte de la musica
+C 0x71A5 0xC3E2: lo que falta para el siguiente byte de la musica
+C 0x71A9 0xC3E4: lo que falta para el siguiente byte del efecto
+C 0x71AC 0xC3E8: el ritmo del efecto
+C 0x71B3 0xC3E4: lo que falta para el siguiente byte del efecto
+C 0x71C0 0xC3E4: lo que falta para el siguiente byte del efecto
+C 0x71CF 0xC3DF: 0 la musica, 1 el efecto
+C 0x71E9 0xC3E6: el ritmo de la musica
+C 0x71ED 0xC3F4: la voz: 0-2 musica, 3-5 efecto
+C 0x71F3 0xC3F4: la voz: 0-2 musica, 3-5 efecto
+C 0x71FF 0xC3E2: lo que falta para el siguiente byte de la musica
+C 0x7205 0xC415: el volumen maximo
+C 0x720C 0xC40F: la atenuacion
+C 0x7212 0xC3FD: el transporte
+C 0x7218 0xC421: (la orden F5 la escribe y nadie la lee)
+C 0x721E 0xC427: (la orden F8 la escribe y nadie la lee)
+C 0x7224 0xC42D: la desafinacion
+C 0x722A 0xC433: (la orden FA la escribe y nadie la lee)
+C 0x7230 0xC3F7: 1: la voz calla
+C 0x7236 0xC31A: el descenso del volumen: cada cuantos tics
+C 0x723C 0xC344: la envolvente: hasta donde sube
+C 0x7242 0xC3BC: cuanto sube y baja el tremolo
+C 0x7248 0xC398: los pasos del vibrato
+C 0x724E 0xC32C: el deslizamiento: cada cuantos tics
+C 0x7262 0xC3E8: el ritmo del efecto
+C 0x7267 0xC3F4: la voz: 0-2 musica, 3-5 efecto
+C 0x726D 0xC3F4: la voz: 0-2 musica, 3-5 efecto
+C 0x7279 0xC3E4: lo que falta para el siguiente byte del efecto
+C 0x728E 0xC3DF: 0 la musica, 1 el efecto
+C 0x7297 0xC3F4: la voz: 0-2 musica, 3-5 efecto
+C 0x72A9 0xC3FD: el transporte
+C 0x72B0 0xC3F5: la nota
+C 0x72B8 0xC3DF: 0 la musica, 1 el efecto
+C 0x72BF 0xC3DE: que suena: bit 0 un efecto, bit 1 una musica
+C 0x72C8 0xC3F4: la voz: 0-2 musica, 3-5 efecto
+C 0x72CB 0xC403: el canal de la voz (0x35-0x37)
+C 0x72D7 0xC3DA: los tres canales: 1 si los tiene un efecto
+C 0x72E7 0xC3F4: la voz: 0-2 musica, 3-5 efecto
+C 0x72F2 0xC317: el efecto que suena (0xFF: ninguno)
+C 0x72F6 0xC3DE: que suena: bit 0 un efecto, bit 1 una musica
+C 0x72FE 0xC319: 1: suena una musica
+C 0x7301 0xC3F4: la voz: 0-2 musica, 3-5 efecto
+C 0x7304 0xC403: el canal de la voz (0x35-0x37)
+C 0x7310 0xC3DA: los tres canales: 1 si los tiene un efecto
+C 0x731E 0xC3F4: la voz: 0-2 musica, 3-5 efecto
+C 0x7332 0xC3DA: los tres canales: 1 si los tiene un efecto
+C 0x733A 0xC3F4: la voz: 0-2 musica, 3-5 efecto
+C 0x7340 0xC3F4: la voz: 0-2 musica, 3-5 efecto
+C 0x734A 0xC319: 1: suena una musica
+C 0x734D 0xC3DD: 1: la musica vuelve a empezar
+C 0x7351 0xC3DF: 0 la musica, 1 el efecto
+C 0x7358 0xC403: el canal de la voz (0x35-0x37)
+C 0x7363 0xC3DA: los tres canales: 1 si los tiene un efecto
+C 0x736B 0xC403: el canal de la voz (0x35-0x37)
+C 0x7376 0xC3DA: los tres canales: 1 si los tiene un efecto
+C 0x737F 0xC3F7: 1: la voz calla
+C 0x7385 0xC403: el canal de la voz (0x35-0x37)
+C 0x7395 0xC3F4: la voz: 0-2 musica, 3-5 efecto
+C 0x73A2 0xC3F4: la voz: 0-2 musica, 3-5 efecto
+C 0x73AF 0xC3F4: la voz: 0-2 musica, 3-5 efecto
+C 0x73BE 0xC3F4: la voz: 0-2 musica, 3-5 efecto
+C 0x7410 0xC3E6: el ritmo de la musica
+C 0x7413 0xC3DF: 0 la musica, 1 el efecto
+C 0x741D 0xC3E8: el ritmo del efecto
+C 0x7423 0xC3E4: lo que falta para el siguiente byte del efecto
+C 0x742B 0xC3E6: el ritmo de la musica
+C 0x742E 0xC3EA: (copia del ritmo; nadie la lee)
+C 0x7434 0xC3E2: lo que falta para el siguiente byte de la musica
+C 0x743B 0xC3F2: por donde va el instrumento
+C 0x7440 0xC3F2: por donde va el instrumento
+C 0x744D 0xC3DF: 0 la musica, 1 el efecto
+C 0x7456 0xC3F6: la voz que recibe el instrumento
+C 0x746A 0xC3F2: por donde va el instrumento
+C 0x749A 0xC326: cuanto baja el volumen (se lee y no se usa: baja siempre 1)
+C 0x74A2 0xC32C: el deslizamiento: cada cuantos tics
+C 0x74A8 0xC338: cuanto se desliza
+C 0x74B0 0xC40F: la atenuacion
+C 0x74B8 0xC3C8: (la orden F5 del instrumento la escribe y nadie la lee)
+C 0x74D1 0xC33E: la envolvente: los tics de la subida
+C 0x74D7 0xC344: la envolvente: hasta donde sube
+C 0x74DD 0xC34A: la envolvente: los tics de la caida
+C 0x74E3 0xC350: la envolvente: hasta donde cae
+C 0x74E9 0xC356: la envolvente: los tics del sosten
+C 0x74EF 0xC35C: la envolvente: hasta donde baja el sosten
+C 0x74F5 0xC362: la envolvente: los tics del final
+C 0x7501 0xC409: (la orden F3 del instrumento la escribe y nadie la lee)
+C 0x7509 0xC38C: el retraso del vibrato
+C 0x750F 0xC392: los tics del vibrato
+C 0x7515 0xC398: los pasos del vibrato
+C 0x751D 0xC3B0: el retraso del tremolo
+C 0x7523 0xC3B6: los tics del tremolo
+C 0x7529 0xC3BC: cuanto sube y baja el tremolo
+C 0x753A 0xC3F6: la voz que recibe el instrumento
+C 0x7547 0xC3F6: la voz que recibe el instrumento
+C 0x7553 0xC31A: el descenso del volumen: cada cuantos tics
+C 0x7559 0xC344: la envolvente: hasta donde sube
+C 0x755F 0xC3BC: cuanto sube y baja el tremolo
+C 0x7565 0xC398: los pasos del vibrato
+C 0x756B 0xC32C: el deslizamiento: cada cuantos tics
+C 0x7570 0xC415: el volumen maximo
+C 0x7575 0xC3FD: el transporte
+C 0x757A 0xC421: (la orden F5 la escribe y nadie la lee)
+C 0x757F 0xC427: (la orden F8 la escribe y nadie la lee)
+C 0x7584 0xC42D: la desafinacion
+C 0x7589 0xC433: (la orden FA la escribe y nadie la lee)
+C 0x758E 0xC40F: la atenuacion
+C 0x759A 0xC3DF: 0 la musica, 1 el efecto
+C 0x75BD 0xC3DF: 0 la musica, 1 el efecto
+C 0x75C9 0xC403: el canal de la voz (0x35-0x37)
+C 0x75D5 0xC3DD: 1: la musica vuelve a empezar
+C 0x75DA 0xC3F7: 1: la voz calla
+C 0x75E1 0xC403: el canal de la voz (0x35-0x37)
+C 0x75ED 0xC40F: la atenuacion
+C 0x75F4 0xC415: el volumen maximo
+C 0x75FE 0xC41B: el volumen que suena
+C 0x760E 0xC42D: la desafinacion
+C 0x761A 0xC374: el tono que suena, byte bajo
+C 0x762A 0xC375: el tono que suena, byte alto
+C 0x763A 0xC3DF: 0 la musica, 1 el efecto
+C 0x7641 0xC403: el canal de la voz (0x35-0x37)
+C 0x764C 0xC3DA: los tres canales: 1 si los tiene un efecto
+C 0x7654 0xC403: el canal de la voz (0x35-0x37)
+C 0x765F 0xC3DA: los tres canales: 1 si los tiene un efecto
+C 0x7667 0xC3F7: 1: la voz calla
+C 0x766D 0xC403: el canal de la voz (0x35-0x37)
+C 0x7679 0xC40F: la atenuacion
+C 0x7680 0xC415: el volumen maximo
+C 0x768D 0xC41B: el volumen que suena
+C 0x769D 0xC3F5: la nota
+C 0x76AB 0xC42D: la desafinacion
+C 0x76B5 0xC374: el tono que suena, byte bajo
+C 0x76C5 0xC375: el tono que suena, byte alto
+C 0x76D0 0xC36E: el tramo de la envolvente (0-3)
+C 0x76D6 0xC39E: hacia donde va el vibrato
+C 0x76DC 0xC3C2: hacia donde va el tremolo
+C 0x76E5 0xC368: lo que falta para mover la envolvente
+C 0x76EB 0xC31A: el descenso del volumen: cada cuantos tics
+C 0x76EE 0xC320: lo que falta para el descenso
+C 0x76F4 0xC38C: el retraso del vibrato
+C 0x76F7 0xC380: lo que falta para el vibrato
+C 0x76FD 0xC3B0: el retraso del tremolo
+C 0x7700 0xC3A4: lo que falta para el tremolo
+C 0x7706 0xC32C: el deslizamiento: cada cuantos tics
+C 0x7709 0xC332: lo que falta para deslizar
+C 0x7711 0xC3F4: la voz: 0-2 musica, 3-5 efecto
+C 0x7714 0xC403: el canal de la voz (0x35-0x37)
+C 0x771F 0xC3DA: los tres canales: 1 si los tiene un efecto
+C 0x7727 0xC3F7: 1: la voz calla
+C 0x7746 0xC3F4: la voz: 0-2 musica, 3-5 efecto
+C 0x7749 0xC403: el canal de la voz (0x35-0x37)
+C 0x7754 0xC3DA: los tres canales: 1 si los tiene un efecto
+C 0x775C 0xC3F7: 1: la voz calla
+C 0x777B 0xC31A: el descenso del volumen: cada cuantos tics
+C 0x7783 0xC320: lo que falta para el descenso
+C 0x778D 0xC31A: el descenso del volumen: cada cuantos tics
+C 0x7793 0xC320: lo que falta para el descenso
+C 0x7799 0xC326: cuanto baja el volumen (se lee y no se usa: baja siempre 1)
+C 0x77A0 0xC41B: el volumen que suena
+C 0x77AA 0xC41B: el volumen que suena
+C 0x77B1 0xC403: el canal de la voz (0x35-0x37)
+C 0x77C3 0xC344: la envolvente: hasta donde sube
+C 0x77CB 0xC368: lo que falta para mover la envolvente
+C 0x77D6 0xC36E: el tramo de la envolvente (0-3)
+C 0x77EC 0xC368: lo que falta para mover la envolvente
+C 0x77F2 0xC344: la envolvente: hasta donde sube
+C 0x77F9 0xC41B: el volumen que suena
+C 0x7803 0xC34A: la envolvente: los tics de la caida
+C 0x7806 0xC368: lo que falta para mover la envolvente
+C 0x780E 0xC36E: el tramo de la envolvente (0-3)
+C 0x7814 0xC344: la envolvente: hasta donde sube
+C 0x781C 0xC34A: la envolvente: los tics de la caida
+C 0x781F 0xC368: lo que falta para mover la envolvente
+C 0x7825 0xC350: la envolvente: hasta donde cae
+C 0x7833 0xC356: la envolvente: los tics del sosten
+C 0x7836 0xC368: lo que falta para mover la envolvente
+C 0x783E 0xC36E: el tramo de la envolvente (0-3)
+C 0x7844 0xC350: la envolvente: hasta donde cae
+C 0x784D 0xC356: la envolvente: los tics del sosten
+C 0x7850 0xC368: lo que falta para mover la envolvente
+C 0x7856 0xC35C: la envolvente: hasta donde baja el sosten
+C 0x785D 0xC41B: el volumen que suena
+C 0x7867 0xC362: la envolvente: los tics del final
+C 0x786A 0xC368: lo que falta para mover la envolvente
+C 0x7872 0xC36E: el tramo de la envolvente (0-3)
+C 0x7878 0xC35C: la envolvente: hasta donde baja el sosten
+C 0x7881 0xC362: la envolvente: los tics del final
+C 0x7884 0xC368: lo que falta para mover la envolvente
+C 0x788A 0xC41B: el volumen que suena
+C 0x7897 0xC3BC: cuanto sube y baja el tremolo
+C 0x789F 0xC3A4: lo que falta para el tremolo
+C 0x78AA 0xC3C2: hacia donde va el tremolo
+C 0x78B3 0xC3B6: los tics del tremolo
+C 0x78B6 0xC3A4: lo que falta para el tremolo
+C 0x78BC 0xC3C2: hacia donde va el tremolo
+C 0x78C3 0xC3BC: cuanto sube y baja el tremolo
+C 0x78CA 0xC41B: el volumen que suena
+C 0x78D7 0xC3B6: los tics del tremolo
+C 0x78DA 0xC3A4: lo que falta para el tremolo
+C 0x78E0 0xC3C2: hacia donde va el tremolo
+C 0x78E8 0xC3BC: cuanto sube y baja el tremolo
+C 0x78EF 0xC41B: el volumen que suena
+C 0x78FF 0xC398: los pasos del vibrato
+C 0x7907 0xC380: lo que falta para el vibrato
+C 0x7912 0xC39E: hacia donde va el vibrato
+C 0x791C 0xC392: los tics del vibrato
+C 0x791F 0xC380: lo que falta para el vibrato
+C 0x7925 0xC398: los pasos del vibrato
+C 0x792C 0xC386: los pasos dados del vibrato
+C 0x793A 0xC386: los pasos dados del vibrato
+C 0x7941 0xC39E: hacia donde va el vibrato
+C 0x7947 0xC374: el tono que suena, byte bajo
+C 0x794E 0xC375: el tono que suena, byte alto
+C 0x7958 0xC392: los tics del vibrato
+C 0x795B 0xC380: lo que falta para el vibrato
+C 0x7961 0xC398: los pasos del vibrato
+C 0x7968 0xC386: los pasos dados del vibrato
+C 0x7976 0xC39E: hacia donde va el vibrato
+C 0x797C 0xC386: los pasos dados del vibrato
+C 0x7982 0xC374: el tono que suena, byte bajo
+C 0x7989 0xC375: el tono que suena, byte alto
+C 0x7992 0xC374: el tono que suena, byte bajo
+C 0x7999 0xC375: el tono que suena, byte alto
+C 0x79A0 0xC403: el canal de la voz (0x35-0x37)
+C 0x79B4 0xC32C: el deslizamiento: cada cuantos tics
+C 0x79BC 0xC332: lo que falta para deslizar
+C 0x79C7 0xC32C: el deslizamiento: cada cuantos tics
+C 0x79CD 0xC332: lo que falta para deslizar
+C 0x79D3 0xC338: cuanto se desliza
+C 0x79E4 0xC374: el tono que suena, byte bajo
+C 0x79EB 0xC375: el tono que suena, byte alto
+D 0x431C 0x4320 caracteres_431c  caracteres en fila 8, columna 2
+D 0x432C 0x432E caracteres_432c  caracteres tal cual, hasta el 0
+D 0x433A 0x433C caracteres_433a  caracteres tal cual, hasta el 0
+D 0x4348 0x434A caracteres_4348  caracteres tal cual, hasta el 0
+D 0x4351 0x4355 caracteres_4351  caracteres en fila 15, columna 2
+D 0x4361 0x4363 caracteres_4361  caracteres tal cual, hasta el 0
+D 0x436D 0x436F pos_436d  posicion: fila 8, columna 2
+D 0x498C 0x498E pos_498c  posicion: fila 17, columna 11
+D 0x4991 0x499B caracteres_4991  caracteres tal cual, hasta el 0
+D 0x499E 0x49A0 pos_499e  posicion: fila 19, columna 8
+D 0x49AB 0x49AD pos_49ab  posicion: fila 21, columna 7
+D 0x49C0 0x49C2 pos_49c0  posicion: fila 12, columna 12
+D 0x49C5 0x49D8 opciones_49c5  las opciones, separadas por 0xFE
+D 0x4ADB 0x4ADD pos_4adb  posicion: fila 10, columna 8
+D 0x4AE0 0x4AE8 texto_4ae0  texto: "PLAYER "
+D 0x4AF2 0x4AF4 pos_4af2  posicion: fila 10, columna 17
+D 0x4AF7 0x4AFD texto_4af7  texto: "READY"
+D 0x4B0D 0x4B0F pos_4b0d  posicion: fila 13, columna 13
+D 0x4B12 0x4B15 texto_4b12  texto: "X "
+D 0x4B84 0x4B86 pos_4b84  posicion: fila 9, columna 24
+D 0x4B89 0x4B8F texto_4b89  texto: "     "
+D 0x4B9A 0x4B9C pos_4b9a  posicion: fila 9, columna 24
+D 0x4B9F 0x4BA5 texto_4b9f  texto: "PAUSE"
+D 0x4BB0 0x4BB2 pos_4bb0  posicion: fila 9, columna 4
+D 0x4BB5 0x4BC2 texto_4bb5  texto: "_INFOMATION_"
+D 0x4BC5 0x4BC7 pos_4bc5  posicion: fila 11, columna 5
+D 0x4BCA 0x4BD3 texto_4bca  texto: "^SPEED  "
+D 0x4BE4 0x4BE6 pos_4be4  posicion: fila 13, columna 5
+D 0x4BE9 0x4BF2 texto_4be9  texto: "^BEAM   "
+D 0x4BFB 0x4C02 texto_4bfb  texto: "NORMAL"
+D 0x4C07 0x4C0D texto_4c07  texto: "LASER"
+D 0x4D20 0x4D22 pos_4d20  posicion: fila 9, columna 4
+D 0x4D25 0x4D36 texto_4d25  texto: "CONGRATURATION//"
+D 0x4D46 0x4D8E texto_4d46  texto: " YOU CLEARED 1ST/    STAGE//  AND YOU MUST// CHALLENGE NEXT//    STAGE/"
+D 0x4DA8 0x4DF3 texto_4da8  texto: "  YOU ARE GOOD//    FIGHTER//  3RD STAGE IS//  COMMING SOON//   GOOD LUCK/"
+D 0x4E08 0x4E56 texto_4e08  texto: "YOU ARE THE MOST/ GRATEST FIGHTER/AND YOU MUST// CHALLENGE 1ST// STAGE AGAIN/"
+D 0x4E91 0x4E93 pos_4e91  posicion: fila 12, columna 23
+D 0x4E96 0x4E9D texto_4e96  texto: "ROUND "
+D 0x4EB5 0x4EB7 pos_4eb5  posicion: fila 14, columna 23
+D 0x4EBA 0x4EC2 texto_4eba  texto: "STAGE  "
+D 0x4F69 0x4F6B pos_4f69  posicion: fila 13, columna 11
+D 0x4F6E 0x4F78 texto_4f6e  texto: "GAME OVER"
+D 0x4FE6 0x4FFA rotulo_4fe6  fila 3, columna 8, color 90, desde el caracter 00: "INPUT YOUR NAME"
+D 0x4FFD 0x5007 rotulo_4ffd  fila 5, columna 8, color 50, desde el caracter 0F: "SCORE"
+D 0x500A 0x5013 rotulo_500a  fila 5, columna 20, color 50, desde el caracter 14: "NAME"
+D 0x5019 0x5023 caracteres_5019  caracteres en fila 6, columna 7
+D 0x502E 0x5030 pos_502e  posicion: fila 6, columna 18
+D 0x50B3 0x50C4 rotulo_50b3  fila 3, columna 10, color 90, desde el caracter 00: "SCORE BEST 5"
+D 0x50D4 0x50DE rotulo_50d4  fila 9, columna 10, color B0, desde el caracter 30: "SCORE"
+D 0x50E1 0x50EA rotulo_50e1  fila 9, columna 22, color B0, desde el caracter 35: "NAME"
+D 0x50FA 0x5102 rotulo_50fa  fila 11, columna 4, color 80, desde el caracter 39: "1ST"
+D 0x5105 0x5107 pos_5105  posicion: fila 11, columna 9
+D 0x510D 0x510F pos_510d  posicion: fila 11, columna 20
+D 0x511A 0x511C pos_511a  posicion: fila 11, columna 4
+D 0x511F 0x5123 texto_511f  texto: "1ST"
+D 0x5126 0x5128 pos_5126  posicion: fila 11, columna 9
+D 0x512E 0x5130 pos_512e  posicion: fila 11, columna 20
+D 0x5148 0x5150 rotulo_5148  fila 13, columna 4, color 80, desde el caracter 39: "2ND"
+D 0x5153 0x5155 pos_5153  posicion: fila 13, columna 9
+D 0x515B 0x515D pos_515b  posicion: fila 13, columna 20
+D 0x5168 0x516A pos_5168  posicion: fila 13, columna 4
+D 0x516D 0x5171 texto_516d  texto: "2ND"
+D 0x5174 0x5176 pos_5174  posicion: fila 13, columna 9
+D 0x517C 0x517E pos_517c  posicion: fila 13, columna 20
+D 0x5196 0x519E rotulo_5196  fila 15, columna 4, color 80, desde el caracter 39: "3RD"
+D 0x51A1 0x51A3 pos_51a1  posicion: fila 15, columna 9
+D 0x51A9 0x51AB pos_51a9  posicion: fila 15, columna 20
+D 0x51B6 0x51B8 pos_51b6  posicion: fila 15, columna 4
+D 0x51BB 0x51BF texto_51bb  texto: "3RD"
+D 0x51C2 0x51C4 pos_51c2  posicion: fila 15, columna 9
+D 0x51CA 0x51CC pos_51ca  posicion: fila 15, columna 20
+D 0x51E4 0x51EC rotulo_51e4  fila 17, columna 4, color 80, desde el caracter 39: "4TH"
+D 0x51EF 0x51F1 pos_51ef  posicion: fila 17, columna 9
+D 0x51F7 0x51F9 pos_51f7  posicion: fila 17, columna 20
+D 0x5204 0x5206 pos_5204  posicion: fila 17, columna 4
+D 0x5209 0x520D texto_5209  texto: "4TH"
+D 0x5210 0x5212 pos_5210  posicion: fila 17, columna 9
+D 0x5218 0x521A pos_5218  posicion: fila 17, columna 20
+D 0x5232 0x523A rotulo_5232  fila 19, columna 4, color 80, desde el caracter 39: "5TH"
+D 0x523D 0x523F pos_523d  posicion: fila 19, columna 9
+D 0x5245 0x5247 pos_5245  posicion: fila 19, columna 20
+D 0x5250 0x5252 pos_5250  posicion: fila 19, columna 4
+D 0x5255 0x5259 texto_5255  texto: "5TH"
+D 0x525C 0x525E pos_525c  posicion: fila 19, columna 9
+D 0x5264 0x5266 pos_5264  posicion: fila 19, columna 20
+D 0x52EF 0x52F1 pos_52ef  posicion: fila 1, columna 24
+D 0x52F9 0x52FB pos_52f9  posicion: fila 4, columna 24
+D 0x5303 0x5305 pos_5303  posicion: fila 7, columna 24
+D 0x5316 0x5319 texto_5316  texto: "00"
+D 0x5329 0x532C texto_5329  texto: "00"
+D 0x53B4 0x53B6 pos_53b4  posicion: fila 23, columna 0
+D 0x53D6 0x53D8 pos_53d6  posicion: fila 0, columna 23
+D 0x53DB 0x53E4 texto_53db  texto: "HI SCORE"
+D 0x53EA 0x53EC pos_53ea  posicion: fila 3, columna 23
+D 0x53EF 0x53F3 texto_53ef  texto: "1UP"
+D 0x53F9 0x53FB pos_53f9  posicion: fila 6, columna 23
+D 0x53FE 0x5402 texto_53fe  texto: "2UP"
